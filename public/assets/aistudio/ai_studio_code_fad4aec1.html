@@ -1,0 +1,1936 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f1115" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>CardCraft — Social Window Maker</title>
+  <link rel="manifest" href="manifest.json" />
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <style>
+    :root {
+      --app-bg: #0f1115;
+      --panel-bg: #171a21;
+      --panel-elevated: #20242e;
+      --border: #2b303d;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --danger: #ef4444;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--app-bg);
+      color: var(--text);
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .hidden { display: none !important; }
+
+    /* ================= TOP HEADER ================= */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      background: rgba(15, 17, 21, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 16px;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-dot {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+      display: grid;
+      place-items: center;
+      font-size: 14px;
+      color: #fff;
+    }
+
+    .top-actions { display: flex; gap: 8px; align-items: center; }
+
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.1s ease, background 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
+    .btn-secondary { background: var(--panel-elevated); color: var(--text); border: 1px solid var(--border); }
+    .btn-ghost { background: transparent; color: var(--muted); padding: 8px 10px; }
+    .btn-danger { background: rgba(239, 68, 68, 0.14); color: #f87171; padding: 6px 10px; font-size: 12px; }
+
+    /* ================= STEP 1: INTAKE SCREEN ================= */
+    .intake-screen {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px 48px;
+    }
+
+    .intake-card {
+      width: 100%;
+      max-width: 560px;
+      background: var(--panel-bg);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 24px 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    }
+
+    .intake-title {
+      margin: 0 0 6px;
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+    }
+
+    .intake-sub {
+      margin: 0 0 20px;
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .intake-modes {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .mode-pill {
+      background: var(--panel-elevated);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 12px;
+      padding: 12px 8px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s ease;
+    }
+
+    .mode-pill span.mode-ico { font-size: 18px; }
+    .mode-pill.active {
+      background: rgba(59, 130, 246, 0.16);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .dropzone {
+      border: 2px dashed var(--border);
+      border-radius: 14px;
+      padding: 28px 16px;
+      text-align: center;
+      cursor: pointer;
+      background: rgba(255, 255, 255, 0.02);
+      margin-bottom: 14px;
+      transition: border-color 0.15s ease;
+    }
+
+    .dropzone:hover { border-color: var(--accent); }
+    .dropzone img {
+      max-height: 180px;
+      max-width: 100%;
+      border-radius: 10px;
+      margin-bottom: 10px;
+      display: block;
+      margin-inline: auto;
+    }
+
+    .status-banner {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      line-height: 1.4;
+      background: rgba(59, 130, 246, 0.14);
+      border: 1px solid rgba(59, 130, 246, 0.35);
+      color: #bfdbfe;
+    }
+
+    .status-banner.warn {
+      background: rgba(245, 158, 11, 0.14);
+      border-color: rgba(245, 158, 11, 0.35);
+      color: #fde68a;
+    }
+
+    .examples-row {
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .example-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .chip {
+      background: var(--panel-elevated);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 7px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .chip:hover { border-color: var(--accent); }
+
+    /* ================= STEP 2: STUDIO WORKSPACE ================= */
+    .workspace {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr;
+      max-width: 1140px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    @media (min-width: 900px) {
+      .workspace {
+        grid-template-columns: 1.12fr 0.88fr;
+        gap: 24px;
+        padding: 24px 20px;
+        align-items: start;
+      }
+    }
+
+    .preview-stage {
+      padding: 14px 16px 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      background: #0b0d10;
+      border-bottom: 1px solid var(--border);
+    }
+
+    @media (min-width: 900px) {
+      .preview-stage {
+        position: sticky;
+        top: 74px;
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        padding: 22px;
+      }
+    }
+
+    .platform-switcher {
+      display: flex;
+      gap: 6px;
+      background: var(--panel-bg);
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      width: 100%;
+      max-width: 440px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .platform-switcher::-webkit-scrollbar { display: none; }
+
+    .platform-btn {
+      flex: 0 0 auto;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 8px 12px;
+      border-radius: 9px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .platform-btn.active {
+      background: var(--panel-elevated);
+      color: #fff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+    }
+
+    .canvas-viewport {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    #exportCanvas {
+      width: 100%;
+      max-width: 430px;
+      background: #000000;
+      padding: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 12px;
+      transition: background 0.2s ease, padding 0.2s ease;
+    }
+
+    #exportCanvas.ratio-1-1 { aspect-ratio: 1 / 1; }
+    #exportCanvas.ratio-4-5 { aspect-ratio: 4 / 5; }
+    #exportCanvas.ratio-9-16 { aspect-ratio: 9 / 16; }
+
+    /* ================= SHARED CARD STYLES ================= */
+    .social-card {
+      width: 100%;
+      border-radius: 22px;
+      overflow: hidden;
+      transition: background 0.2s ease, color 0.2s ease, border-radius 0.15s ease;
+    }
+
+    .social-card.theme-light { background: #ffffff; color: #111827; }
+    .social-card.theme-dark { background: #16181c; color: #f3f4f6; }
+    .social-card.has-shadow { box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35); }
+
+    .social-tag { color: #1d9bf0; }
+    .li-tag { color: #0a66c2; font-weight: 600; }
+    .theme-dark .li-tag { color: #70b5f9; }
+
+    .avatar-circle {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-weight: 700;
+      font-size: 17px;
+      overflow: hidden;
+    }
+
+    .avatar-circle img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    .attached-media {
+      margin-top: 12px;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid rgba(128, 128, 128, 0.2);
+    }
+
+    .attached-media img {
+      width: 100%;
+      max-height: 260px;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* 1. EMAIL TEMPLATE */
+    .email-card { padding: 24px 20px; }
+    .email-message + .email-message {
+      margin-top: 22px;
+      padding-top: 22px;
+      border-top: 1px solid #e5e7eb;
+    }
+    .theme-dark .email-message + .email-message { border-top-color: #2f333a; }
+    .email-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+    .email-meta-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .email-sender-line { font-size: 15px; line-height: 1.25; display: flex; align-items: baseline; gap: 5px; flex-wrap: wrap; }
+    .email-sender-name { font-weight: 700; }
+    .email-time { font-size: 13.5px; color: #5f6368; }
+    .email-recipient { font-size: 13px; color: #5f6368; display: flex; align-items: center; gap: 3px; margin-top: 2px; }
+    .theme-dark .email-time, .theme-dark .email-recipient { color: #9aa0a6; }
+    .email-actions { display: flex; align-items: center; gap: 12px; color: #202124; flex-shrink: 0; }
+    .theme-dark .email-actions { color: #e8eaed; }
+    .email-body { font-size: 15.5px; line-height: 1.48; white-space: pre-wrap; word-break: break-word; }
+
+    /* 2. TWEET / X TEMPLATE */
+    .tweet-card { padding: 20px; }
+    .tweet-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .tweet-user { display: flex; align-items: center; gap: 11px; }
+    .tweet-name-row { display: flex; align-items: center; gap: 4px; font-weight: 700; font-size: 15.5px; line-height: 1.2; }
+    .tweet-handle { font-size: 13.5px; color: #536471; margin-top: 1px; }
+    .theme-dark .tweet-handle, .theme-dark .tweet-timestamp, .theme-dark .tweet-metric-label { color: #71767b; }
+    .tweet-body { font-size: 16px; line-height: 1.45; white-space: pre-wrap; word-break: break-word; }
+    .tweet-timestamp { font-size: 13.5px; color: #536471; margin-top: 12px; }
+    .tweet-metrics { margin-top: 12px; padding-top: 12px; border-top: 1px solid #eff3f4; display: flex; gap: 14px; flex-wrap: wrap; font-size: 13px; }
+    .theme-dark .tweet-metrics { border-top-color: #2f3336; }
+    .tweet-metric-val { font-weight: 700; }
+    .tweet-metric-label { color: #536471; }
+
+    /* 3. INSTAGRAM TEMPLATE */
+    .ig-header { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px; }
+    .ig-user { display: flex; align-items: center; gap: 10px; }
+    .ig-avatar { width: 34px; height: 34px; font-size: 14px; }
+    .ig-username { font-weight: 700; font-size: 14px; display: flex; align-items: center; gap: 4px; }
+    .ig-location { font-size: 11.5px; opacity: 0.7; }
+    .ig-media { width: 100%; aspect-ratio: 4 / 3; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+    .ig-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .ig-text-slide { width: 100%; height: 100%; padding: 26px; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 19px; font-weight: 700; line-height: 1.35; color: #fff; white-space: pre-wrap; word-break: break-word; }
+    .ig-footer { padding: 12px 14px 16px; }
+    .ig-icons { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+    .ig-icons-left { display: flex; align-items: center; gap: 14px; }
+    .ig-likes { font-weight: 700; font-size: 13.5px; margin-bottom: 5px; }
+    .ig-caption { font-size: 13.5px; line-height: 1.4; white-space: pre-wrap; word-break: break-word; }
+    .ig-time { margin-top: 6px; font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.03em; opacity: 0.55; }
+
+    /* 4. LINKEDIN TEMPLATE */
+    .li-card { padding: 18px 18px 12px; }
+    .li-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+    .li-user { display: flex; align-items: flex-start; gap: 10px; min-width: 0; }
+    .li-avatar { width: 44px; height: 44px; font-size: 17px; }
+    .li-name { font-weight: 700; font-size: 14.5px; line-height: 1.25; }
+    .li-degree { font-weight: 400; font-size: 13px; opacity: 0.6; }
+    .li-headline { font-size: 12px; opacity: 0.7; line-height: 1.3; margin-top: 1px; }
+    .li-time { font-size: 11.5px; opacity: 0.6; display: flex; align-items: center; gap: 4px; margin-top: 2px; }
+    .li-follow { color: #0a66c2; font-weight: 700; font-size: 13.5px; white-space: nowrap; padding-top: 2px; }
+    .theme-dark .li-follow { color: #70b5f9; }
+    .li-body { font-size: 14.5px; line-height: 1.48; white-space: pre-wrap; word-break: break-word; }
+    .li-stats { display: flex; align-items: center; justify-content: space-between; margin-top: 14px; padding-bottom: 10px; border-bottom: 1px solid #e5e7eb; font-size: 12px; opacity: 0.72; }
+    .theme-dark .li-stats { border-bottom-color: #2f333a; }
+    .li-react-dots { display: inline-flex; align-items: center; margin-right: 6px; }
+    .li-dot { width: 16px; height: 16px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 9px; color: #fff; margin-left: -4px; border: 1.5px solid #fff; }
+    .li-dot:first-child { margin-left: 0; }
+    .theme-dark .li-dot { border-color: #16181c; }
+    .li-actions { display: grid; grid-template-columns: repeat(4, 1fr); padding-top: 8px; gap: 4px; }
+    .li-action-item { display: flex; align-items: center; justify-content: center; gap: 5px; font-size: 12px; font-weight: 600; opacity: 0.72; padding: 4px 0; }
+
+    /* 5. REDDIT TEMPLATE */
+    .rd-card { padding: 18px 18px 16px; }
+    .rd-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+    .rd-meta { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .rd-sub-icon { width: 28px; height: 28px; border-radius: 50%; background: #ff4500; color: #fff; font-weight: 800; font-size: 13px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .rd-sub-line { font-size: 12.5px; line-height: 1.25; }
+    .rd-sub-name { font-weight: 700; }
+    .rd-author { opacity: 0.65; font-size: 12px; }
+    .rd-join { background: #0045ac; color: #fff; font-size: 11.5px; font-weight: 700; padding: 5px 11px; border-radius: 999px; flex-shrink: 0; }
+    .rd-flair { display: inline-block; font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: rgba(255, 69, 0, 0.14); color: #ff4500; margin-bottom: 8px; }
+    .rd-title { font-size: 17px; font-weight: 700; line-height: 1.32; margin-bottom: 8px; word-break: break-word; }
+    .rd-body { font-size: 14px; line-height: 1.48; opacity: 0.9; white-space: pre-wrap; word-break: break-word; }
+    .rd-footer { display: flex; align-items: center; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+    .rd-pill { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; background: #f2f4f5; font-size: 12.5px; font-weight: 700; }
+    .theme-dark .rd-pill { background: #272729; }
+
+    /* 6. THREADS TEMPLATE */
+    .th-card { padding: 18px 18px 16px; }
+    .th-grid { display: grid; grid-template-columns: 38px 1fr; gap: 12px; }
+    .th-left { display: flex; flex-direction: column; align-items: center; }
+    .th-avatar { width: 38px; height: 38px; font-size: 15px; }
+    .th-line { width: 2px; flex: 1; min-height: 24px; background: #e5e7eb; margin-top: 8px; border-radius: 2px; }
+    .theme-dark .th-line { background: #2f333a; }
+    .th-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 5px; }
+    .th-user { font-weight: 700; font-size: 14.5px; display: flex; align-items: center; gap: 4px; }
+    .th-time { font-size: 13px; opacity: 0.55; display: flex; align-items: center; gap: 8px; }
+    .th-body { font-size: 15px; line-height: 1.45; white-space: pre-wrap; word-break: break-word; }
+    .th-icons { display: flex; align-items: center; gap: 15px; margin-top: 12px; }
+    .th-stats { margin-top: 10px; font-size: 13px; opacity: 0.58; }
+
+    /* ================= CONTROLS PANEL ================= */
+    .controls-panel {
+      background: var(--panel-bg);
+      padding-bottom: 92px;
+    }
+
+    @media (min-width: 900px) {
+      .controls-panel {
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        overflow: hidden;
+        padding-bottom: 16px;
+      }
+    }
+
+    .tabs {
+      display: flex;
+      border-bottom: 1px solid var(--border);
+      background: var(--panel-bg);
+      position: sticky;
+      top: 57px;
+      z-index: 20;
+    }
+
+    @media (min-width: 900px) { .tabs { position: static; } }
+
+    .tab-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 13px 10px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+    }
+
+    .tab-btn.active { color: #fff; border-bottom-color: var(--accent); }
+    .tab-content { display: none; padding: 16px; }
+    .tab-content.active { display: block; }
+
+    .field-group { margin-bottom: 14px; }
+    .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 6px; }
+
+    input[type="text"], input[type="url"], textarea, select {
+      width: 100%;
+      background: var(--panel-elevated);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      padding: 10px 12px;
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+    }
+
+    input:focus, textarea:focus, select:focus { border-color: var(--accent); }
+    textarea { resize: vertical; min-height: 92px; line-height: 1.45; }
+    .hint { font-size: 11.5px; color: var(--muted); margin-top: 5px; }
+
+    .sub-card {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .sub-card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; font-size: 13px; font-weight: 700; }
+
+    .swatch-grid { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .swatch { width: 34px; height: 34px; border-radius: 10px; border: 2px solid transparent; cursor: pointer; padding: 0; }
+    .swatch.active { border-color: #fff; box-shadow: 0 0 0 2px var(--accent); }
+
+    .color-picker-wrap {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--panel-elevated); border: 1px solid var(--border);
+      border-radius: 10px; padding: 4px 10px 4px 6px; font-size: 12px; color: var(--muted);
+    }
+
+    input[type="color"] { width: 24px; height: 24px; border: none; background: transparent; cursor: pointer; padding: 0; }
+
+    .segmented { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .seg-btn {
+      background: var(--panel-elevated); border: 1px solid var(--border);
+      color: var(--muted); padding: 10px; border-radius: 10px;
+      font-size: 13px; font-weight: 600; cursor: pointer; text-align: center;
+    }
+    .seg-btn.active { background: rgba(59, 130, 246, 0.16); border-color: var(--accent); color: #fff; }
+
+    .slider-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+    input[type="range"] { width: 100%; accent-color: var(--accent); }
+
+    .toggle-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 12px; background: var(--panel-elevated);
+      border: 1px solid var(--border); border-radius: 10px; font-size: 13.5px; margin-bottom: 12px;
+    }
+
+    .file-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--panel-elevated); border: 1px dashed var(--border);
+      color: var(--text); padding: 8px 12px; border-radius: 9px; font-size: 12.5px; cursor: pointer;
+    }
+
+    .mobile-footer {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+      background: rgba(15, 17, 21, 0.94); backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border); display: flex; gap: 10px; z-index: 40;
+    }
+    .mobile-footer .btn { flex: 1; padding: 12px; }
+    @media (min-width: 900px) { .mobile-footer { display: none; } }
+
+    .toast {
+      position: fixed; bottom: 84px; left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #111827; color: #fff; border: 1px solid var(--border);
+      padding: 10px 16px; border-radius: 999px; font-size: 13px; font-weight: 600;
+      opacity: 0; pointer-events: none; transition: all 0.25s ease; z-index: 100;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-dot">✦</div>
+      <span>CardCraft</span>
+    </div>
+    <div class="top-actions">
+      <button class="btn btn-secondary hidden" id="backToIntakeBtn">+ New Input</button>
+      <button class="btn btn-secondary hidden" id="resumeStudioBtn">Back to Draft →</button>
+      <button class="btn btn-secondary hidden" id="shareBtnTop">Share</button>
+      <button class="btn btn-primary hidden" id="downloadBtnTop">Download PNG</button>
+    </div>
+  </header>
+
+  <!-- ================= STEP 1: START WITH URL, TEXT, OR MEDIA ================= -->
+  <section id="intakeScreen" class="intake-screen">
+    <div class="intake-card">
+      <h1 class="intake-title">Start with anything</h1>
+      <p class="intake-sub">Paste a social link to pull live post data, write/paste text, or upload media — we’ll draft a clean social window ready to style &amp; download.</p>
+
+      <div class="intake-modes">
+        <button class="mode-pill active" data-mode="url">
+          <span class="mode-ico">🔗</span>
+          <span>Paste URL</span>
+        </button>
+        <button class="mode-pill" data-mode="text">
+          <span class="mode-ico">✍️</span>
+          <span>Paste Text</span>
+        </button>
+        <button class="mode-pill" data-mode="media">
+          <span class="mode-ico">🖼️</span>
+          <span>Upload Media</span>
+        </button>
+      </div>
+
+      <!-- MODE 1: URL -->
+      <div id="intake-url">
+        <div class="field-group">
+          <label>Post or Article Link</label>
+          <input type="url" id="urlInput" placeholder="https://x.com/... or https://reddit.com/r/... or linkedin.com/..." />
+          <div class="hint">Supports live fetching for X/Twitter, Reddit, LinkedIn, Instagram, Threads &amp; web links.</div>
+        </div>
+        <button class="btn btn-primary" id="scrapeBtn" style="width:100%; padding:12px;">Fetch Live Post &amp; Draft</button>
+      </div>
+
+      <!-- MODE 2: TEXT -->
+      <div id="intake-text" class="hidden">
+        <div class="field-group">
+          <label>Your Content</label>
+          <textarea id="textInput" style="min-height:130px;" placeholder="Paste an email thread (separate replies with ---), a Reddit story, a tweet, or a LinkedIn thought..."></textarea>
+        </div>
+        <div class="field-group">
+          <label>Target Platform</label>
+          <select id="textPlatformSelect">
+            <option value="auto">Auto-detect best window</option>
+            <option value="email">Email Thread</option>
+            <option value="tweet">Tweet / X</option>
+            <option value="linkedin">LinkedIn</option>
+            <option value="reddit">Reddit</option>
+            <option value="instagram">Instagram</option>
+            <option value="threads">Threads</option>
+          </select>
+        </div>
+        <button class="btn btn-primary" id="draftTextBtn" style="width:100%; padding:12px;">Draft Window</button>
+      </div>
+
+      <!-- MODE 3: MEDIA -->
+      <div id="intake-media" class="hidden">
+        <label class="dropzone" id="mediaDropzone">
+          <img id="mediaPreviewThumb" class="hidden" alt="" />
+          <div id="mediaDropText">
+            <div style="font-size:26px; margin-bottom:6px;">📸</div>
+            <div style="font-weight:700; font-size:14px;">Tap to upload a photo or screenshot</div>
+            <div class="hint">PNG, JPG, or WebP — stays 100% private on your device</div>
+          </div>
+          <input type="file" id="mediaFileInput" accept="image/*" hidden />
+        </label>
+        <div class="field-row field-group">
+          <div>
+            <label>Caption (Optional)</label>
+            <input type="text" id="mediaCaptionInput" placeholder="Write a quick caption..." />
+          </div>
+          <div>
+            <label>Target Platform</label>
+            <select id="mediaPlatformSelect">
+              <option value="instagram">Instagram</option>
+              <option value="linkedin">LinkedIn</option>
+              <option value="tweet">Tweet / X</option>
+              <option value="reddit">Reddit</option>
+              <option value="threads">Threads</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn btn-primary" id="draftMediaBtn" style="width:100%; padding:12px;">Draft Visual Card</button>
+      </div>
+
+      <div id="intakeStatus" class="status-banner hidden"></div>
+
+      <div class="examples-row">
+        <label style="margin:0;">Or start from a clean preset:</label>
+        <div class="example-chips">
+          <button class="chip" data-example="email">📧 Software Engineer Email</button>
+          <button class="chip" data-example="linkedin">💼 LinkedIn Insight</button>
+          <button class="chip" data-example="reddit">👽 Reddit Story</button>
+          <button class="chip" data-example="tweet">𝕏 Viral Tweet</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= STEP 2: STUDIO WORKSPACE ================= -->
+  <main id="studioScreen" class="workspace hidden">
+    <section class="preview-stage">
+      <div class="platform-switcher" role="tablist">
+        <button class="platform-btn active" data-platform="email">Email</button>
+        <button class="platform-btn" data-platform="tweet">Tweet / X</button>
+        <button class="platform-btn" data-platform="linkedin">LinkedIn</button>
+        <button class="platform-btn" data-platform="reddit">Reddit</button>
+        <button class="platform-btn" data-platform="instagram">Instagram</button>
+        <button class="platform-btn" data-platform="threads">Threads</button>
+      </div>
+
+      <div class="canvas-viewport">
+        <div id="exportCanvas">
+          <div id="cardMount" class="social-card theme-light"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="controls-panel">
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="content">Content</button>
+        <button class="tab-btn" data-tab="style">Style</button>
+        <button class="tab-btn" data-tab="size">Size</button>
+      </div>
+
+      <div class="tab-content active" id="tab-content"></div>
+
+      <div class="tab-content" id="tab-style">
+        <div class="field-group">
+          <label>Card Theme</label>
+          <div class="segmented">
+            <button class="seg-btn active" data-theme="light">Light Mode</button>
+            <button class="seg-btn" data-theme="dark">Dark Mode</button>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label>Canvas Background</label>
+          <div class="swatch-grid" id="bgSwatches"></div>
+        </div>
+
+        <div class="field-group">
+          <div class="slider-row">
+            <label style="margin:0;">Card Corner Radius</label>
+            <span class="hint" id="radiusVal">22px</span>
+          </div>
+          <input type="range" id="radiusRange" min="0" max="32" value="22" />
+        </div>
+
+        <div class="field-group">
+          <div class="slider-row">
+            <label style="margin:0;">Outer Padding</label>
+            <span class="hint" id="paddingVal">24px</span>
+          </div>
+          <input type="range" id="paddingRange" min="10" max="48" value="24" />
+        </div>
+
+        <label class="toggle-row">
+          <span>Soft Drop Shadow</span>
+          <input type="checkbox" id="shadowToggle" />
+        </label>
+      </div>
+
+      <div class="tab-content" id="tab-size">
+        <div class="field-group">
+          <label>Canvas Aspect Ratio</label>
+          <div class="segmented">
+            <button class="seg-btn active" data-ratio="auto">Auto Fit</button>
+            <button class="seg-btn" data-ratio="1-1">1:1 Square</button>
+            <button class="seg-btn" data-ratio="4-5">4:5 Portrait</button>
+            <button class="seg-btn" data-ratio="9-16">9:16 Story</button>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label>Export Resolution</label>
+          <div class="segmented">
+            <button class="seg-btn" data-scale="2">2x Standard</button>
+            <button class="seg-btn active" data-scale="3">3x Crisp HD</button>
+          </div>
+          <p class="hint">3x outputs sharp retina PNGs (~1260px wide) ideal for Instagram, LinkedIn, and X.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="mobileFooter" class="mobile-footer hidden">
+    <button class="btn btn-secondary hidden" id="shareBtnMobile">Share</button>
+    <button class="btn btn-primary" id="downloadBtnMobile">Download PNG</button>
+  </footer>
+
+  <div class="toast" id="toast">Saved!</div>
+
+  <script>
+    // ================= STATE & PRESETS =================
+    const BG_PRESETS = [
+      { id: 'black', value: '#000000' },
+      { id: 'charcoal', value: '#18181b' },
+      { id: 'gray', value: '#f3f4f6' },
+      { id: 'white', value: '#ffffff' },
+      { id: 'indigo', value: 'linear-gradient(135deg, #4f46e5, #9333ea)' },
+      { id: 'sunset', value: 'linear-gradient(135deg, #f97316, #ec4899)' },
+      { id: 'ocean', value: 'linear-gradient(135deg, #06b6d4, #2563eb)' },
+      { id: 'emerald', value: 'linear-gradient(135deg, #10b981, #0d9488)' }
+    ];
+
+    const AVATAR_COLORS = ['#1a73e8', '#8e24aa', '#0a66c2', '#ff4500', '#059669', '#111827'];
+
+    let hasDraft = false;
+    let stagedMediaDataUrl = '';
+
+    const state = {
+      platform: 'email',
+      style: {
+        theme: 'light',
+        background: '#000000',
+        radius: 22,
+        padding: 24,
+        shadow: false,
+        ratio: 'auto',
+        scale: 3
+      },
+      email: {
+        messages: [
+          {
+            sender: 'Ethan',
+            time: '10:24 AM',
+            recipient: 'to me',
+            avatarColor: '#1a73e8',
+            avatarImg: '',
+            body: `Hi Mark,\n\nThanks for your interest in the **Software Engineer** position.\n\nAfter reviewing your profile, we’ve decided not to proceed with your application at this time.\n\nWe wish you all the best in your future endeavors.\n\nRegards,\nEthan`
+          },
+          {
+            sender: 'Mark',
+            time: '1:47 PM',
+            recipient: 'to Ethan',
+            avatarColor: '#8e24aa',
+            avatarImg: '',
+            body: `Hi Ethan,\n\nThanks for the update. Just to clarify, I’m currently working as a **Software Engineer** with the company for the past two months.`
+          }
+        ]
+      },
+      tweet: {
+        name: 'Sarah Chen',
+        handle: '@sarahbuilds',
+        verified: 'blue',
+        avatarColor: '#2563eb',
+        avatarImg: '',
+        mediaImg: '',
+        body: `Shipping a small product people actually use beats perfecting a massive one nobody ever sees.\n\nStart simple. Iterate in public. #buildinpublic`,
+        timestamp: '10:24 AM · May 14, 2025',
+        showMetrics: true,
+        replies: '48',
+        reposts: '312',
+        likes: '2.4K',
+        views: '94.1K'
+      },
+      linkedin: {
+        name: 'Alex Rivera',
+        degree: '• 1st',
+        headline: 'Staff Product Designer | Building simple tools for creators',
+        time: '2h',
+        avatarColor: '#0a66c2',
+        avatarImg: '',
+        mediaImg: '',
+        body: `Unpopular opinion: Most teams don't have a strategy problem. They have a **clarity** problem.\n\nWhen everyone can explain the goal in one sentence, execution speeds up overnight.\n\n#product #leadership #startups`,
+        reactions: '1,482',
+        comments: '94 comments',
+        reposts: '63 reposts'
+      },
+      reddit: {
+        subreddit: 'r/programming',
+        author: 'u/dev_curious',
+        time: '4h ago',
+        flair: 'Discussion',
+        title: 'What is the funniest production bug you have ever fixed?',
+        body: `Ours was a cron job scheduled for February 30th that ran fine in staging because the test mock always returned a valid date.\n\nTook three years before anyone noticed the cleanup script had never run once.`,
+        mediaImg: '',
+        upvotes: '4.2k',
+        comments: '318'
+      },
+      instagram: {
+        username: 'daily.minimal',
+        location: 'San Francisco, CA',
+        verified: true,
+        avatarColor: '#111827',
+        avatarImg: '',
+        mediaMode: 'text',
+        mediaImg: '',
+        slideText: 'Clarity is the ultimate form of persuasion.',
+        slideBg: 'linear-gradient(135deg, #111827, #374151)',
+        likes: '1,248 likes',
+        caption: 'Clean visuals stop the scroll faster than loud ones. Save this for your next post.',
+        time: '2 hours ago'
+      },
+      threads: {
+        username: 'maya.design',
+        verified: true,
+        time: '3h',
+        avatarColor: '#111827',
+        avatarImg: '',
+        mediaImg: '',
+        body: `Reminder that your first version is supposed to feel slightly too simple.\n\nLet real users tell you what's actually missing.`,
+        replies: '124 replies',
+        likes: '1.8K likes'
+      }
+    };
+
+    // ================= HELPERS =================
+    function escapeHTML(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function formatText(text, mode = 'plain') {
+      let out = escapeHTML(text).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+      if (mode === 'social') {
+        out = out.replace(/(^|\s)([#@][\w_]+)/g, '$1<span class="social-tag">$2</span>');
+      } else if (mode === 'linkedin') {
+        out = out.replace(/(^|\s)(#[\w_]+)/g, '$1<span class="li-tag">$2</span>');
+      }
+      return out;
+    }
+
+    function formatCount(num) {
+      const n = Number(num);
+      if (Number.isNaN(n)) return String(num || '0');
+      if (n >= 1e6) return (n / 1e6).toFixed(1).replace(/\.0$/, '') + 'M';
+      if (n >= 1e3) return (n / 1e3).toFixed(1).replace(/\.0$/, '') + 'K';
+      return String(n);
+    }
+
+    function formatRelativeTime(unixSec) {
+      if (!unixSec) return 'just now';
+      const diff = Math.max(1, Math.floor(Date.now() / 1000 - unixSec));
+      if (diff < 3600) return `${Math.max(1, Math.floor(diff / 60))}m ago`;
+      if (diff < 86400) return `${Math.floor(diff / 3600)}h ago`;
+      if (diff < 2592000) return `${Math.floor(diff / 86400)}d ago`;
+      return `${Math.floor(diff / 2592000)}mo ago`;
+    }
+
+    function getInitial(name) {
+      const clean = (name || '?').replace(/^[@ru/]+/i, '').trim();
+      return clean ? clean[0].toUpperCase() : '?';
+    }
+
+    function verifiedBadgeSVG(type) {
+      if (!type || type === 'none') return '';
+      const fill = type === 'gold' ? '#e2b719' : '#1d9bf0';
+      return `<svg width="15" height="15" viewBox="0 0 24 24" fill="${fill}" style="flex-shrink:0"><path d="M22.5 12.5c0-1.58-.875-2.95-2.148-3.6.154-.435.238-.905.238-1.4 0-2.21-1.71-3.998-3.818-3.998-.47 0-.92.084-1.336.25C14.818 2.415 13.51 1.5 12 1.5s-2.816.917-3.437 2.25c-.415-.165-.866-.25-1.336-.25-2.11 0-3.818 1.79-3.818 4 0 .494.083.964.237 1.4-1.272.65-2.147 2.018-2.147 3.6 0 1.495.782 2.798 1.942 3.486-.02.17-.032.34-.032.514 0 2.21 1.708 4 3.818 4 .47 0 .92-.086 1.335-.25.62 1.334 1.926 2.25 3.437 2.25 1.512 0 2.818-.916 3.437-2.25.415.163.865.248 1.336.248 2.11 0 3.818-1.79 3.818-4 0-.174-.012-.344-.033-.513 1.158-.687 1.943-1.99 1.943-3.484zm-6.616-3.334l-4.334 6.5c-.145.217-.382.334-.625.334-.143 0-.288-.04-.416-.126l-.115-.094-2.415-2.415c-.293-.293-.293-.768 0-1.06s.768-.294 1.06 0l1.77 1.767 3.825-5.74c.23-.345.696-.436 1.04-.207.346.23.44.696.21 1.04z"/></svg>`;
+    }
+
+    function avatarMarkup(name, color, img, extraClass = '') {
+      if (img) return `<div class="avatar-circle ${extraClass}" style="background:${color}"><img src="${img}" alt="" /></div>`;
+      return `<div class="avatar-circle ${extraClass}" style="background:${color}">${escapeHTML(getInitial(name))}</div>`;
+    }
+
+    function readImageFile(file, callback) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => callback(e.target.result);
+      reader.readAsDataURL(file);
+    }
+
+    // Converts external scraped image URLs into local Data URLs via CORS-safe proxy so html2canvas exports cleanly
+    async function toExportableImage(url) {
+      if (!url) return '';
+      if (url.startsWith('data:')) return url;
+      const candidates = [
+        `https://wsrv.nl/?url=${encodeURIComponent(url)}&w=900&output=png`,
+        url
+      ];
+      for (const src of candidates) {
+        try {
+          const ctrl = new AbortController();
+          const timer = setTimeout(() => ctrl.abort(), 5000);
+          const res = await fetch(src, { signal: ctrl.signal });
+          clearTimeout(timer);
+          if (!res.ok) continue;
+          const blob = await res.blob();
+          if (!blob.type.startsWith('image/')) continue;
+          return await new Promise((resolve) => {
+            const reader = new FileReader();
+            reader.onloadend = () => resolve(reader.result);
+            reader.readAsDataURL(blob);
+          });
+        } catch (_) {}
+      }
+      return '';
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      setTimeout(() => el.classList.remove('show'), 2400);
+    }
+
+    function setIntakeStatus(msg, isWarn = false) {
+      const el = document.getElementById('intakeStatus');
+      if (!msg) { el.classList.add('hidden'); return; }
+      el.textContent = msg;
+      el.className = `status-banner ${isWarn ? 'warn' : ''}`;
+    }
+
+    // ================= VIEW NAVIGATION =================
+    function openStudio(platform) {
+      hasDraft = true;
+      if (platform) state.platform = platform;
+      document.getElementById('intakeScreen').classList.add('hidden');
+      document.getElementById('studioScreen').classList.remove('hidden');
+      document.getElementById('mobileFooter').classList.remove('hidden');
+      document.getElementById('backToIntakeBtn').classList.remove('hidden');
+      document.getElementById('resumeStudioBtn').classList.add('hidden');
+      document.getElementById('downloadBtnTop').classList.remove('hidden');
+      if (navigator.share) {
+        document.getElementById('shareBtnTop').classList.remove('hidden');
+        document.getElementById('shareBtnMobile').classList.remove('hidden');
+      }
+
+      document.querySelectorAll('.platform-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.platform === state.platform);
+      });
+
+      renderContentEditor();
+      renderPreview();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openIntake() {
+      document.getElementById('studioScreen').classList.add('hidden');
+      document.getElementById('mobileFooter').classList.add('hidden');
+      document.getElementById('intakeScreen').classList.remove('hidden');
+      document.getElementById('backToIntakeBtn').classList.add('hidden');
+      document.getElementById('downloadBtnTop').classList.add('hidden');
+      document.getElementById('shareBtnTop').classList.add('hidden');
+      if (hasDraft) document.getElementById('resumeStudioBtn').classList.remove('hidden');
+    }
+
+    // Sync drafted content across templates so switching platform pills repurposes seamlessly
+    function syncSharedDraft({ author, handle, title, body, image, avatar }) {
+      const cleanBody = (body || title || '').trim();
+      const cleanAuthor = (author || 'Alex Morgan').trim();
+      const cleanHandle = handle ? (handle.startsWith('@') ? handle : '@' + handle) : '@' + cleanAuthor.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 16);
+
+      if (cleanBody) {
+        state.tweet.name = cleanAuthor;
+        state.tweet.handle = cleanHandle;
+        state.tweet.body = title && body && !body.includes(title) ? `${title}\n\n${body}` : cleanBody;
+        if (avatar) state.tweet.avatarImg = avatar;
+        state.tweet.mediaImg = image || '';
+
+        state.linkedin.name = cleanAuthor;
+        state.linkedin.body = title && body && !body.includes(title) ? `**${title}**\n\n${body}` : cleanBody;
+        if (avatar) state.linkedin.avatarImg = avatar;
+        state.linkedin.mediaImg = image || '';
+
+        state.reddit.title = title || cleanBody.split('\n')[0].slice(0, 140);
+        state.reddit.body = title ? body : cleanBody.split('\n').slice(1).join('\n').trim();
+        state.reddit.mediaImg = image || '';
+
+        state.threads.username = cleanHandle.replace(/^@/, '');
+        state.threads.body = title && body ? `${title}\n\n${body}` : cleanBody;
+        if (avatar) state.threads.avatarImg = avatar;
+        state.threads.mediaImg = image || '';
+
+        state.instagram.username = cleanHandle.replace(/^@/, '');
+        if (avatar) state.instagram.avatarImg = avatar;
+        if (image) {
+          state.instagram.mediaMode = 'photo';
+          state.instagram.mediaImg = image;
+          state.instagram.caption = cleanBody;
+        } else {
+          state.instagram.mediaMode = 'text';
+          state.instagram.slideText = (title || cleanBody).slice(0, 160);
+          state.instagram.caption = cleanBody;
+        }
+      } else if (image) {
+        state.instagram.mediaMode = 'photo';
+        state.instagram.mediaImg = image;
+        state.tweet.mediaImg = image;
+        state.linkedin.mediaImg = image;
+        state.reddit.mediaImg = image;
+        state.threads.mediaImg = image;
+      }
+    }
+
+    // ================= LIVE URL SCRAPER =================
+    async function scrapeViaMicrolink(url) {
+      const res = await fetch(`https://api.microlink.io/?url=${encodeURIComponent(url)}`);
+      if (!res.ok) throw new Error('Metadata lookup failed');
+      const json = await res.json();
+      if (json.status !== 'success' || !json.data) throw new Error('No metadata returned');
+      return json.data;
+    }
+
+    async function scrapeUrl(raw) {
+      let urlStr = raw.trim();
+      if (!urlStr) return setIntakeStatus('Please paste a valid URL first.', true);
+      if (!/^https?:\/\//i.test(urlStr)) urlStr = 'https://' + urlStr;
+
+      let parsed;
+      try { parsed = new URL(urlStr); }
+      catch { return setIntakeStatus('That does not look like a valid URL.', true); }
+
+      const host = parsed.hostname.replace(/^www\./, '').toLowerCase();
+      const btn = document.getElementById('scrapeBtn');
+      btn.disabled = true;
+      btn.textContent = 'Reading live post...';
+      setIntakeStatus('Fetching live post data...');
+
+      try {
+        // 1. X / TWITTER (Live via FxTwitter CORS API)
+        const tweetMatch = parsed.pathname.match(/^\/([^/]+)\/status\/(\d+)/);
+        if ((host === 'x.com' || host === 'twitter.com' || host === 'mobile.twitter.com') && tweetMatch) {
+          const [, user, id] = tweetMatch;
+          const res = await fetch(`https://api.fxtwitter.com/${user}/status/${id}`);
+          if (res.ok) {
+            const data = await res.json();
+            const tw = data.tweet;
+            if (tw) {
+              const avatar = await toExportableImage(tw.author?.avatar_url);
+              const photo = await toExportableImage(tw.media?.photos?.[0]?.url);
+              syncSharedDraft({
+                author: tw.author?.name || user,
+                handle: '@' + (tw.author?.screen_name || user),
+                body: tw.text || '',
+                avatar,
+                image: photo
+              });
+              state.tweet.replies = formatCount(tw.replies);
+              state.tweet.reposts = formatCount(tw.retweets);
+              state.tweet.likes = formatCount(tw.likes);
+              state.tweet.views = formatCount(tw.views || 0);
+              if (tw.created_timestamp) {
+                const d = new Date(tw.created_timestamp * 1000);
+                state.tweet.timestamp = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) + ' · ' + d.toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' });
+              }
+              setIntakeStatus('');
+              showToast('Drafted live Tweet!');
+              return openStudio('tweet');
+            }
+          }
+        }
+
+        // 2. REDDIT (Live via Reddit JSON API)
+        if (host.endsWith('reddit.com')) {
+          const cleanUrl = `${parsed.origin}${parsed.pathname.replace(/\/$/, '')}.json`;
+          let json = null;
+          for (const endpoint of [cleanUrl, `https://api.allorigins.win/raw?url=${encodeURIComponent(cleanUrl)}`]) {
+            try {
+              const r = await fetch(endpoint);
+              if (r.ok) { json = await r.json(); break; }
+            } catch (_) {}
+          }
+          const post = Array.isArray(json) ? json[0]?.data?.children?.[0]?.data : null;
+          if (post) {
+            let imgUrl = '';
+            if (post.post_hint === 'image' && post.url_overridden_by_dest) {
+              imgUrl = post.url_overridden_by_dest;
+            } else if (post.preview?.images?.[0]?.source?.url) {
+              imgUrl = post.preview.images[0].source.url.replace(/&amp;/g, '&');
+            }
+            const safeImg = await toExportableImage(imgUrl);
+            syncSharedDraft({
+              author: post.author || 'redditor',
+              title: post.title || '',
+              body: post.selftext || '',
+              image: safeImg
+            });
+            state.reddit.subreddit = post.subreddit_name_prefixed || 'r/reddit';
+            state.reddit.author = `u/${post.author || 'user'}`;
+            state.reddit.time = formatRelativeTime(post.created_utc);
+            state.reddit.flair = post.link_flair_text || '';
+            state.reddit.upvotes = formatCount(post.score);
+            state.reddit.comments = formatCount(post.num_comments);
+            setIntakeStatus('');
+            showToast('Drafted live Reddit post!');
+            return openStudio('reddit');
+          }
+        }
+
+        // 3. LINKEDIN, INSTAGRAM, THREADS, OR ANY WEB URL (via Microlink OpenGraph scraper)
+        const meta = await scrapeViaMicrolink(urlStr);
+        const safeImg = await toExportableImage(meta.image?.url);
+        const safeAvatar = await toExportableImage(meta.logo?.url);
+
+        const rawTitle = meta.title || '';
+        const rawDesc = meta.description || '';
+        const blockedByWall = /sign up|log in|login|join linkedin/i.test(rawTitle) && !rawDesc;
+
+        let targetPlatform = 'linkedin';
+        if (host.includes('instagram.com')) targetPlatform = 'instagram';
+        else if (host.includes('threads.net') || host.includes('threads.com')) targetPlatform = 'threads';
+        else if (host.includes('x.com') || host.includes('twitter.com')) targetPlatform = 'tweet';
+        else if (host.includes('reddit.com')) targetPlatform = 'reddit';
+        else if (host.includes('linkedin.com')) targetPlatform = 'linkedin';
+
+        const inferredAuthor = meta.author || (rawTitle.split(' on ')[0] || meta.publisher || host).slice(0, 40);
+        syncSharedDraft({
+          author: inferredAuthor,
+          title: targetPlatform === 'reddit' ? rawTitle : '',
+          body: rawDesc || rawTitle || 'Paste or refine the post content here.',
+          image: safeImg,
+          avatar: safeAvatar
+        });
+
+        if (targetPlatform === 'linkedin' && meta.publisher) {
+          state.linkedin.headline = meta.publisher;
+        }
+
+        setIntakeStatus('');
+        if (blockedByWall) {
+          showToast('Link was login-walled — drafted a template to edit');
+        } else {
+          showToast(`Drafted live ${targetPlatform} post!`);
+        }
+        openStudio(targetPlatform);
+      } catch (err) {
+        setIntakeStatus('Could not fully scrape that link (it may be private or login-walled). You can switch to "Paste Text" or click any preset below.', true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Fetch Live Post & Draft';
+      }
+    }
+
+    // ================= TEXT & MEDIA AUTO-DRAFTERS =================
+    function draftFromText() {
+      const raw = document.getElementById('textInput').value.trim();
+      if (!raw) return setIntakeStatus('Type or paste some text first.', true);
+
+      let target = document.getElementById('textPlatformSelect').value;
+      if (target === 'auto') {
+        if (/(^|\n)(hi |dear |hello |regards,|best,|thanks,|---)/i.test(raw)) target = 'email';
+        else if (/^r\/[a-z0-9_]+/i.test(raw)) target = 'reddit';
+        else if (raw.length <= 280 || /[#@]\w+/.test(raw)) target = 'tweet';
+        else target = 'linkedin';
+      }
+
+      if (target === 'email') {
+        const parts = raw.split(/\n---+\n/).map(s => s.trim()).filter(Boolean);
+        state.email.messages = parts.map((chunk, i) => ({
+          sender: i % 2 === 0 ? 'Ethan' : 'Mark',
+          time: i === 0 ? '10:24 AM' : '1:47 PM',
+          recipient: i === 0 ? 'to me' : 'to Ethan',
+          avatarColor: AVATAR_COLORS[i % AVATAR_COLORS.length],
+          avatarImg: '',
+          body: chunk
+        }));
+        syncSharedDraft({ author: 'Ethan', body: raw });
+      } else if (target === 'reddit') {
+        const lines = raw.split('\n').filter(l => l.trim() !== '');
+        let sub = 'r/discussion';
+        if (/^r\/\w+/i.test(lines[0])) sub = lines.shift().trim();
+        const title = lines.shift() || raw.slice(0, 120);
+        const body = lines.join('\n\n');
+        syncSharedDraft({ author: 'redditor', title, body });
+        state.reddit.subreddit = sub;
+      } else {
+        syncSharedDraft({ author: 'Alex Morgan', body: raw });
+      }
+
+      setIntakeStatus('');
+      showToast(`Drafted into ${target.toUpperCase()}!`);
+      openStudio(target);
+    }
+
+    function draftFromMedia() {
+      if (!stagedMediaDataUrl) return setIntakeStatus('Please upload an image first.', true);
+      const caption = document.getElementById('mediaCaptionInput').value.trim();
+      const target = document.getElementById('mediaPlatformSelect').value;
+      syncSharedDraft({
+        author: 'Alex Morgan',
+        body: caption || 'Check this out.',
+        image: stagedMediaDataUrl
+      });
+      setIntakeStatus('');
+      showToast('Drafted visual card!');
+      openStudio(target);
+    }
+
+    // ================= RENDER PREVIEW =================
+    function renderPreview() {
+      const canvas = document.getElementById('exportCanvas');
+      const mount = document.getElementById('cardMount');
+      const { theme, background, radius, padding, shadow, ratio } = state.style;
+
+      canvas.style.background = background;
+      canvas.style.padding = `${padding}px`;
+      canvas.className = ratio === 'auto' ? '' : `ratio-${ratio}`;
+
+      mount.className = `social-card theme-${theme} ${shadow ? 'has-shadow' : ''}`;
+      mount.style.borderRadius = `${radius}px`;
+
+      if (state.platform === 'email') {
+        mount.innerHTML = `<div class="email-card">${state.email.messages.map(m => `
+          <div class="email-message">
+            <div class="email-header">
+              <div class="email-meta-left">
+                ${avatarMarkup(m.sender, m.avatarColor, m.avatarImg)}
+                <div>
+                  <div class="email-sender-line">
+                    <span class="email-sender-name">${escapeHTML(m.sender)}</span>
+                    <span class="email-time">· ${escapeHTML(m.time)}</span>
+                  </div>
+                  <div class="email-recipient">
+                    <span>${escapeHTML(m.recipient)}</span>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                  </div>
+                </div>
+              </div>
+              <div class="email-actions">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
+              </div>
+            </div>
+            <div class="email-body">${formatText(m.body)}</div>
+          </div>
+        `).join('')}</div>`;
+      }
+
+      else if (state.platform === 'tweet') {
+        const t = state.tweet;
+        mount.innerHTML = `
+          <div class="tweet-card">
+            <div class="tweet-header">
+              <div class="tweet-user">
+                ${avatarMarkup(t.name, t.avatarColor, t.avatarImg)}
+                <div>
+                  <div class="tweet-name-row">
+                    <span>${escapeHTML(t.name)}</span>
+                    ${verifiedBadgeSVG(t.verified)}
+                  </div>
+                  <div class="tweet-handle">${escapeHTML(t.handle)}</div>
+                </div>
+              </div>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" style="opacity:0.85"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+            </div>
+            <div class="tweet-body">${formatText(t.body, 'social')}</div>
+            ${t.mediaImg ? `<div class="attached-media"><img src="${t.mediaImg}" alt="" /></div>` : ''}
+            <div class="tweet-timestamp">${escapeHTML(t.timestamp)}</div>
+            ${t.showMetrics ? `
+              <div class="tweet-metrics">
+                <div><span class="tweet-metric-val">${escapeHTML(t.replies)}</span> <span class="tweet-metric-label">Replies</span></div>
+                <div><span class="tweet-metric-val">${escapeHTML(t.reposts)}</span> <span class="tweet-metric-label">Reposts</span></div>
+                <div><span class="tweet-metric-val">${escapeHTML(t.likes)}</span> <span class="tweet-metric-label">Likes</span></div>
+                <div><span class="tweet-metric-val">${escapeHTML(t.views)}</span> <span class="tweet-metric-label">Views</span></div>
+              </div>
+            ` : ''}
+          </div>`;
+      }
+
+      else if (state.platform === 'linkedin') {
+        const li = state.linkedin;
+        mount.innerHTML = `
+          <div class="li-card">
+            <div class="li-header">
+              <div class="li-user">
+                ${avatarMarkup(li.name, li.avatarColor, li.avatarImg, 'li-avatar')}
+                <div>
+                  <div class="li-name">${escapeHTML(li.name)} <span class="li-degree">${escapeHTML(li.degree)}</span></div>
+                  <div class="li-headline">${escapeHTML(li.headline)}</div>
+                  <div class="li-time">
+                    <span>${escapeHTML(li.time)} •</span>
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                  </div>
+                </div>
+              </div>
+              <div class="li-follow">+ Follow</div>
+            </div>
+            <div class="li-body">${formatText(li.body, 'linkedin')}</div>
+            ${li.mediaImg ? `<div class="attached-media"><img src="${li.mediaImg}" alt="" /></div>` : ''}
+            <div class="li-stats">
+              <div style="display:flex;align-items:center;">
+                <span class="li-react-dots">
+                  <span class="li-dot" style="background:#378fe9;">👍</span>
+                  <span class="li-dot" style="background:#df704d;">❤️</span>
+                  <span class="li-dot" style="background:#6dae4f;">👏</span>
+                </span>
+                <span>${escapeHTML(li.reactions)}</span>
+              </div>
+              <div>${escapeHTML(li.comments)} • ${escapeHTML(li.reposts)}</div>
+            </div>
+            <div class="li-actions">
+              <div class="li-action-item">👍 Like</div>
+              <div class="li-action-item">💬 Comment</div>
+              <div class="li-action-item">🔁 Repost</div>
+              <div class="li-action-item">✈️ Send</div>
+            </div>
+          </div>`;
+      }
+
+      else if (state.platform === 'reddit') {
+        const rd = state.reddit;
+        mount.innerHTML = `
+          <div class="rd-card">
+            <div class="rd-header">
+              <div class="rd-meta">
+                <div class="rd-sub-icon">r/</div>
+                <div>
+                  <div class="rd-sub-line">
+                    <span class="rd-sub-name">${escapeHTML(rd.subreddit)}</span>
+                    <span class="rd-author"> • ${escapeHTML(rd.time)}</span>
+                  </div>
+                  <div class="rd-author">${escapeHTML(rd.author)}</div>
+                </div>
+              </div>
+              <div class="rd-join">Join</div>
+            </div>
+            ${rd.flair ? `<div class="rd-flair">${escapeHTML(rd.flair)}</div>` : ''}
+            <div class="rd-title">${escapeHTML(rd.title)}</div>
+            ${rd.body ? `<div class="rd-body">${formatText(rd.body)}</div>` : ''}
+            ${rd.mediaImg ? `<div class="attached-media"><img src="${rd.mediaImg}" alt="" /></div>` : ''}
+            <div class="rd-footer">
+              <div class="rd-pill">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+                <span>${escapeHTML(rd.upvotes)}</span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M19 12l-7 7-7-7"/></svg>
+              </div>
+              <div class="rd-pill">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+                <span>${escapeHTML(rd.comments)}</span>
+              </div>
+              <div class="rd-pill">↗ Share</div>
+            </div>
+          </div>`;
+      }
+
+      else if (state.platform === 'instagram') {
+        const ig = state.instagram;
+        mount.innerHTML = `
+          <div class="ig-card">
+            <div class="ig-header">
+              <div class="ig-user">
+                ${avatarMarkup(ig.username, ig.avatarColor, ig.avatarImg, 'ig-avatar')}
+                <div>
+                  <div class="ig-username">
+                    <span>${escapeHTML(ig.username)}</span>
+                    ${ig.verified ? verifiedBadgeSVG('blue') : ''}
+                  </div>
+                  ${ig.location ? `<div class="ig-location">${escapeHTML(ig.location)}</div>` : ''}
+                </div>
+              </div>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>
+            </div>
+            <div class="ig-media">
+              ${ig.mediaMode === 'photo' && ig.mediaImg
+                ? `<img src="${ig.mediaImg}" alt="" />`
+                : `<div class="ig-text-slide" style="background:${ig.slideBg}">${formatText(ig.slideText)}</div>`
+              }
+            </div>
+            <div class="ig-footer">
+              <div class="ig-icons">
+                <div class="ig-icons-left">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                </div>
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+              </div>
+              <div class="ig-likes">${escapeHTML(ig.likes)}</div>
+              <div class="ig-caption"><strong>${escapeHTML(ig.username)}</strong> ${formatText(ig.caption, 'social')}</div>
+              <div class="ig-time">${escapeHTML(ig.time)}</div>
+            </div>
+          </div>`;
+      }
+
+      else if (state.platform === 'threads') {
+        const th = state.threads;
+        mount.innerHTML = `
+          <div class="th-card">
+            <div class="th-grid">
+              <div class="th-left">
+                ${avatarMarkup(th.username, th.avatarColor, th.avatarImg, 'th-avatar')}
+                <div class="th-line"></div>
+              </div>
+              <div>
+                <div class="th-top">
+                  <div class="th-user">
+                    <span>${escapeHTML(th.username)}</span>
+                    ${th.verified ? verifiedBadgeSVG('blue') : ''}
+                  </div>
+                  <div class="th-time">
+                    <span>${escapeHTML(th.time)}</span>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>
+                  </div>
+                </div>
+                <div class="th-body">${formatText(th.body, 'social')}</div>
+                ${th.mediaImg ? `<div class="attached-media"><img src="${th.mediaImg}" alt="" /></div>` : ''}
+                <div class="th-icons">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                </div>
+                <div class="th-stats">${escapeHTML(th.replies)} · ${escapeHTML(th.likes)}</div>
+              </div>
+            </div>
+          </div>`;
+      }
+    }
+
+    // ================= CONTENT EDITOR =================
+    function mediaAttachmentControl(platform) {
+      const hasImg = Boolean(state[platform].mediaImg);
+      return `
+        <div class="field-group">
+          <label>Attached Image (Optional)</label>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <label class="file-btn" style="margin:0;">
+              ${hasImg ? 'Replace Image' : 'Attach Image'}
+              <input type="file" accept="image/*" hidden onchange="uploadPostMedia('${platform}', this.files[0])" />
+            </label>
+            ${hasImg ? `<button class="btn btn-danger" onclick="updateField('${platform}', 'mediaImg', ''); renderContentEditor();">Remove Image</button>` : ''}
+          </div>
+        </div>`;
+    }
+
+    function avatarControl(platform) {
+      const obj = state[platform];
+      return `
+        <div class="field-group">
+          <label>Avatar Color / Photo</label>
+          <div class="swatch-grid">
+            ${AVATAR_COLORS.map(c => `
+              <button class="swatch ${obj.avatarColor === c ? 'active' : ''}" style="background:${c};width:28px;height:28px" onclick="updateField('${platform}', 'avatarColor', '${c}'); renderContentEditor();"></button>
+            `).join('')}
+            <label class="file-btn" style="margin:0;">
+              Upload Avatar
+              <input type="file" accept="image/*" hidden onchange="uploadAvatar('${platform}', this.files[0])" />
+            </label>
+          </div>
+        </div>`;
+    }
+
+    function renderContentEditor() {
+      const el = document.getElementById('tab-content');
+
+      if (state.platform === 'email') {
+        el.innerHTML = state.email.messages.map((m, idx) => `
+          <div class="sub-card">
+            <div class="sub-card-header">
+              <span>Message ${idx + 1}</span>
+              ${state.email.messages.length > 1 ? `<button class="btn btn-danger" onclick="removeEmailMessage(${idx})">Remove</button>` : ''}
+            </div>
+            <div class="field-row field-group">
+              <div><label>Sender Name</label><input type="text" value="${escapeHTML(m.sender)}" oninput="updateEmail(${idx}, 'sender', this.value)" /></div>
+              <div><label>Time</label><input type="text" value="${escapeHTML(m.time)}" oninput="updateEmail(${idx}, 'time', this.value)" /></div>
+            </div>
+            <div class="field-group">
+              <label>Recipient Label</label>
+              <input type="text" value="${escapeHTML(m.recipient)}" oninput="updateEmail(${idx}, 'recipient', this.value)" />
+            </div>
+            <div class="field-group">
+              <label>Avatar Color / Photo</label>
+              <div class="swatch-grid">
+                ${AVATAR_COLORS.map(c => `<button class="swatch ${m.avatarColor === c ? 'active' : ''}" style="background:${c};width:28px;height:28px" onclick="updateEmail(${idx}, 'avatarColor', '${c}'); renderContentEditor();"></button>`).join('')}
+                <label class="file-btn" style="margin:0;">Upload Photo<input type="file" accept="image/*" hidden onchange="uploadEmailAvatar(${idx}, this.files[0])" /></label>
+              </div>
+            </div>
+            <div class="field-group" style="margin-bottom:0;">
+              <label>Message Body</label>
+              <textarea oninput="updateEmail(${idx}, 'body', this.value)">${escapeHTML(m.body)}</textarea>
+              <div class="hint">Wrap words in **double asterisks** for bold text.</div>
+            </div>
+          </div>
+        `).join('') + `<button class="btn btn-secondary" style="width:100%;" onclick="addEmailMessage()">+ Add Reply Message</button>`;
+      }
+
+      else if (state.platform === 'tweet') {
+        const t = state.tweet;
+        el.innerHTML = `
+          <div class="field-row field-group">
+            <div><label>Display Name</label><input type="text" value="${escapeHTML(t.name)}" oninput="updateField('tweet', 'name', this.value)" /></div>
+            <div><label>Handle</label><input type="text" value="${escapeHTML(t.handle)}" oninput="updateField('tweet', 'handle', this.value)" /></div>
+          </div>
+          <div class="field-row field-group">
+            <div>
+              <label>Verified Badge</label>
+              <select onchange="updateField('tweet', 'verified', this.value)">
+                <option value="blue" ${t.verified === 'blue' ? 'selected' : ''}>Blue Check</option>
+                <option value="gold" ${t.verified === 'gold' ? 'selected' : ''}>Gold Check</option>
+                <option value="none" ${t.verified === 'none' ? 'selected' : ''}>None</option>
+              </select>
+            </div>
+            <div><label>Timestamp</label><input type="text" value="${escapeHTML(t.timestamp)}" oninput="updateField('tweet', 'timestamp', this.value)" /></div>
+          </div>
+          ${avatarControl('tweet')}
+          <div class="field-group">
+            <label>Post Content</label>
+            <textarea oninput="updateField('tweet', 'body', this.value)">${escapeHTML(t.body)}</textarea>
+          </div>
+          ${mediaAttachmentControl('tweet')}
+          <label class="toggle-row">
+            <span>Show Engagement Metrics</span>
+            <input type="checkbox" ${t.showMetrics ? 'checked' : ''} onchange="updateField('tweet', 'showMetrics', this.checked); renderContentEditor();" />
+          </label>
+          ${t.showMetrics ? `
+            <div class="field-row field-group">
+              <div><label>Replies</label><input type="text" value="${escapeHTML(t.replies)}" oninput="updateField('tweet', 'replies', this.value)" /></div>
+              <div><label>Reposts</label><input type="text" value="${escapeHTML(t.reposts)}" oninput="updateField('tweet', 'reposts', this.value)" /></div>
+            </div>
+            <div class="field-row field-group">
+              <div><label>Likes</label><input type="text" value="${escapeHTML(t.likes)}" oninput="updateField('tweet', 'likes', this.value)" /></div>
+              <div><label>Views</label><input type="text" value="${escapeHTML(t.views)}" oninput="updateField('tweet', 'views', this.value)" /></div>
+            </div>
+          ` : ''}`;
+      }
+
+      else if (state.platform === 'linkedin') {
+        const li = state.linkedin;
+        el.innerHTML = `
+          <div class="field-row field-group">
+            <div><label>Author Name</label><input type="text" value="${escapeHTML(li.name)}" oninput="updateField('linkedin', 'name', this.value)" /></div>
+            <div><label>Time</label><input type="text" value="${escapeHTML(li.time)}" oninput="updateField('linkedin', 'time', this.value)" /></div>
+          </div>
+          <div class="field-group">
+            <label>Headline</label>
+            <input type="text" value="${escapeHTML(li.headline)}" oninput="updateField('linkedin', 'headline', this.value)" />
+          </div>
+          ${avatarControl('linkedin')}
+          <div class="field-group">
+            <label>Post Body</label>
+            <textarea oninput="updateField('linkedin', 'body', this.value)">${escapeHTML(li.body)}</textarea>
+            <div class="hint">Supports **bold** and #hashtags.</div>
+          </div>
+          ${mediaAttachmentControl('linkedin')}
+          <div class="field-row field-group">
+            <div><label>Reactions</label><input type="text" value="${escapeHTML(li.reactions)}" oninput="updateField('linkedin', 'reactions', this.value)" /></div>
+            <div><label>Comments</label><input type="text" value="${escapeHTML(li.comments)}" oninput="updateField('linkedin', 'comments', this.value)" /></div>
+          </div>`;
+      }
+
+      else if (state.platform === 'reddit') {
+        const rd = state.reddit;
+        el.innerHTML = `
+          <div class="field-row field-group">
+            <div><label>Subreddit</label><input type="text" value="${escapeHTML(rd.subreddit)}" oninput="updateField('reddit', 'subreddit', this.value)" /></div>
+            <div><label>Author</label><input type="text" value="${escapeHTML(rd.author)}" oninput="updateField('reddit', 'author', this.value)" /></div>
+          </div>
+          <div class="field-row field-group">
+            <div><label>Post Flair (Optional)</label><input type="text" value="${escapeHTML(rd.flair)}" oninput="updateField('reddit', 'flair', this.value)" /></div>
+            <div><label>Time Ago</label><input type="text" value="${escapeHTML(rd.time)}" oninput="updateField('reddit', 'time', this.value)" /></div>
+          </div>
+          <div class="field-group">
+            <label>Post Title</label>
+            <input type="text" value="${escapeHTML(rd.title)}" oninput="updateField('reddit', 'title', this.value)" />
+          </div>
+          <div class="field-group">
+            <label>Post Body</label>
+            <textarea oninput="updateField('reddit', 'body', this.value)">${escapeHTML(rd.body)}</textarea>
+          </div>
+          ${mediaAttachmentControl('reddit')}
+          <div class="field-row field-group">
+            <div><label>Upvotes</label><input type="text" value="${escapeHTML(rd.upvotes)}" oninput="updateField('reddit', 'upvotes', this.value)" /></div>
+            <div><label>Comments</label><input type="text" value="${escapeHTML(rd.comments)}" oninput="updateField('reddit', 'comments', this.value)" /></div>
+          </div>`;
+      }
+
+      else if (state.platform === 'instagram') {
+        const ig = state.instagram;
+        el.innerHTML = `
+          <div class="field-row field-group">
+            <div><label>Username</label><input type="text" value="${escapeHTML(ig.username)}" oninput="updateField('instagram', 'username', this.value)" /></div>
+            <div><label>Location</label><input type="text" value="${escapeHTML(ig.location)}" oninput="updateField('instagram', 'location', this.value)" /></div>
+          </div>
+          <label class="toggle-row">
+            <span>Verified Badge</span>
+            <input type="checkbox" ${ig.verified ? 'checked' : ''} onchange="updateField('instagram', 'verified', this.checked)" />
+          </label>
+          ${avatarControl('instagram')}
+          <div class="field-group">
+            <label>Post Visual</label>
+            <div class="segmented" style="margin-bottom:10px;">
+              <button class="seg-btn ${ig.mediaMode === 'text' ? 'active' : ''}" onclick="updateField('instagram', 'mediaMode', 'text'); renderContentEditor();">Text Slide</button>
+              <button class="seg-btn ${ig.mediaMode === 'photo' ? 'active' : ''}" onclick="updateField('instagram', 'mediaMode', 'photo'); renderContentEditor();">Upload Photo</button>
+            </div>
+            ${ig.mediaMode === 'text'
+              ? `<textarea style="min-height:70px;" oninput="updateField('instagram', 'slideText', this.value)">${escapeHTML(ig.slideText)}</textarea>`
+              : `<label class="file-btn">Choose Post Photo<input type="file" accept="image/*" hidden onchange="uploadPostMedia('instagram', this.files[0])" /></label>`
+            }
+          </div>
+          <div class="field-row field-group">
+            <div><label>Likes</label><input type="text" value="${escapeHTML(ig.likes)}" oninput="updateField('instagram', 'likes', this.value)" /></div>
+            <div><label>Time Ago</label><input type="text" value="${escapeHTML(ig.time)}" oninput="updateField('instagram', 'time', this.value)" /></div>
+          </div>
+          <div class="field-group">
+            <label>Caption</label>
+            <textarea style="min-height:76px;" oninput="updateField('instagram', 'caption', this.value)">${escapeHTML(ig.caption)}</textarea>
+          </div>`;
+      }
+
+      else if (state.platform === 'threads') {
+        const th = state.threads;
+        el.innerHTML = `
+          <div class="field-row field-group">
+            <div><label>Username</label><input type="text" value="${escapeHTML(th.username)}" oninput="updateField('threads', 'username', this.value)" /></div>
+            <div><label>Time</label><input type="text" value="${escapeHTML(th.time)}" oninput="updateField('threads', 'time', this.value)" /></div>
+          </div>
+          <label class="toggle-row">
+            <span>Verified Badge</span>
+            <input type="checkbox" ${th.verified ? 'checked' : ''} onchange="updateField('threads', 'verified', this.checked)" />
+          </label>
+          ${avatarControl('threads')}
+          <div class="field-group">
+            <label>Thread Content</label>
+            <textarea oninput="updateField('threads', 'body', this.value)">${escapeHTML(th.body)}</textarea>
+          </div>
+          ${mediaAttachmentControl('threads')}
+          <div class="field-row field-group">
+            <div><label>Replies</label><input type="text" value="${escapeHTML(th.replies)}" oninput="updateField('threads', 'replies', this.value)" /></div>
+            <div><label>Likes</label><input type="text" value="${escapeHTML(th.likes)}" oninput="updateField('threads', 'likes', this.value)" /></div>
+          </div>`;
+      }
+    }
+
+    // ================= MUTATORS =================
+    window.updateEmail = (idx, key, val) => { state.email.messages[idx][key] = val; renderPreview(); };
+    window.addEmailMessage = () => {
+      state.email.messages.push({ sender: 'Alex', time: '2:15 PM', recipient: 'to Ethan', avatarColor: '#059669', avatarImg: '', body: 'Write your reply here...' });
+      renderContentEditor(); renderPreview();
+    };
+    window.removeEmailMessage = (idx) => { state.email.messages.splice(idx, 1); renderContentEditor(); renderPreview(); };
+    window.uploadEmailAvatar = (idx, file) => readImageFile(file, url => { state.email.messages[idx].avatarImg = url; renderPreview(); });
+    window.updateField = (platform, key, val) => { state[platform][key] = val; renderPreview(); };
+    window.uploadAvatar = (platform, file) => readImageFile(file, url => { state[platform].avatarImg = url; renderPreview(); });
+    window.uploadPostMedia = (platform, file) => readImageFile(file, url => {
+      state[platform].mediaImg = url;
+      if (platform === 'instagram') state.instagram.mediaMode = 'photo';
+      renderContentEditor(); renderPreview();
+    });
+
+    // ================= INIT CONTROLS =================
+    function initControls() {
+      // Intake mode switcher
+      document.querySelectorAll('.mode-pill').forEach(pill => {
+        pill.addEventListener('click', () => {
+          document.querySelectorAll('.mode-pill').forEach(p => p.classList.remove('active'));
+          pill.classList.add('active');
+          ['url', 'text', 'media'].forEach(m => {
+            document.getElementById(`intake-${m}`).classList.toggle('hidden', m !== pill.dataset.mode);
+          });
+          setIntakeStatus('');
+        });
+      });
+
+      document.getElementById('scrapeBtn').addEventListener('click', () => scrapeUrl(document.getElementById('urlInput').value));
+      document.getElementById('urlInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') scrapeUrl(e.target.value); });
+      document.getElementById('draftTextBtn').addEventListener('click', draftFromText);
+      document.getElementById('draftMediaBtn').addEventListener('click', draftFromMedia);
+
+      document.getElementById('mediaFileInput').addEventListener('change', (e) => {
+        readImageFile(e.target.files[0], (url) => {
+          stagedMediaDataUrl = url;
+          const thumb = document.getElementById('mediaPreviewThumb');
+          thumb.src = url;
+          thumb.classList.remove('hidden');
+          document.getElementById('mediaDropText').innerHTML = '<div class="hint">Image ready! Tap to change.</div>';
+        });
+      });
+
+      document.querySelectorAll('[data-example]').forEach(chip => {
+        chip.addEventListener('click', () => openStudio(chip.dataset.example));
+      });
+
+      document.getElementById('backToIntakeBtn').addEventListener('click', openIntake);
+      document.getElementById('resumeStudioBtn').addEventListener('click', () => openStudio());
+
+      // Platform switcher
+      document.querySelectorAll('.platform-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.platform-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          state.platform = btn.dataset.platform;
+          renderContentEditor();
+          renderPreview();
+        });
+      });
+
+      // Tabs
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+          document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+          btn.classList.add('active');
+          document.getElementById(`tab-${btn.dataset.tab}`).classList.add('active');
+        });
+      });
+
+      // Style swatches
+      const swatchWrap = document.getElementById('bgSwatches');
+      swatchWrap.innerHTML = BG_PRESETS.map(bg => `
+        <button class="swatch ${state.style.background === bg.value ? 'active' : ''}" style="background:${bg.value};" data-bg="${bg.value}"></button>
+      `).join('') + `<label class="color-picker-wrap"><input type="color" id="customBgPicker" value="#000000" /><span>Custom</span></label>`;
+
+      swatchWrap.querySelectorAll('.swatch').forEach(btn => {
+        btn.addEventListener('click', () => {
+          swatchWrap.querySelectorAll('.swatch').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          state.style.background = btn.dataset.bg;
+          renderPreview();
+        });
+      });
+
+      document.getElementById('customBgPicker').addEventListener('input', (e) => {
+        swatchWrap.querySelectorAll('.swatch').forEach(b => b.classList.remove('active'));
+        state.style.background = e.target.value;
+        renderPreview();
+      });
+
+      document.querySelectorAll('[data-theme]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('[data-theme]').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          state.style.theme = btn.dataset.theme;
+          renderPreview();
+        });
+      });
+
+      document.getElementById('radiusRange').addEventListener('input', (e) => {
+        state.style.radius = Number(e.target.value);
+        document.getElementById('radiusVal').textContent = `${state.style.radius}px`;
+        renderPreview();
+      });
+
+      document.getElementById('paddingRange').addEventListener('input', (e) => {
+        state.style.padding = Number(e.target.value);
+        document.getElementById('paddingVal').textContent = `${state.style.padding}px`;
+        renderPreview();
+      });
+
+      document.getElementById('shadowToggle').addEventListener('change', (e) => {
+        state.style.shadow = e.target.checked;
+        renderPreview();
+      });
+
+      document.querySelectorAll('[data-ratio]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('[data-ratio]').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          state.style.ratio = btn.dataset.ratio;
+          renderPreview();
+        });
+      });
+
+      document.querySelectorAll('[data-scale]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('[data-scale]').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          state.style.scale = Number(btn.dataset.scale);
+        });
+      });
+    }
+
+    // ================= EXPORT & SHARE =================
+    async function renderToBlob() {
+      const target = document.getElementById('exportCanvas');
+      const prevRadius = target.style.borderRadius;
+      target.style.borderRadius = '0px';
+      const canvas = await html2canvas(target, {
+        scale: state.style.scale,
+        useCORS: true,
+        backgroundColor: null
+      });
+      target.style.borderRadius = prevRadius;
+      return new Promise(resolve => canvas.toBlob(resolve, 'image/png', 1));
+    }
+
+    async function handleDownload() {
+      try {
+        showToast('Rendering PNG...');
+        const blob = await renderToBlob();
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.download = `cardcraft-${state.platform}-${Date.now()}.png`;
+        link.href = url;
+        link.click();
+        URL.revokeObjectURL(url);
+        showToast('Downloaded PNG!');
+      } catch {
+        showToast('Export failed. Try again.');
+      }
+    }
+
+    async function handleShare() {
+      try {
+        const blob = await renderToBlob();
+        const file = new File([blob], `cardcraft-${state.platform}.png`, { type: 'image/png' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({ files: [file], title: 'CardCraft Export' });
+        } else {
+          handleDownload();
+        }
+      } catch (_) {}
+    }
+
+    document.getElementById('downloadBtnTop').addEventListener('click', handleDownload);
+    document.getElementById('downloadBtnMobile').addEventListener('click', handleDownload);
+    document.getElementById('shareBtnTop').addEventListener('click', handleShare);
+    document.getElementById('shareBtnMobile').addEventListener('click', handleShare);
+
+    // ================= WEB SHARE TARGET (INCOMING SHARED LINKS/TEXT) =================
+    function handleIncomingShare() {
+      const params = new URLSearchParams(window.location.search);
+      const sharedUrl = params.get('url') || '';
+      const sharedText = params.get('text') || '';
+      const urlInText = sharedText.match(/https?:\/\/[^\s]+/)?.[0] || '';
+      const detectedUrl = sharedUrl || urlInText;
+
+      if (detectedUrl) {
+        document.getElementById('urlInput').value = detectedUrl;
+        scrapeUrl(detectedUrl);
+      } else if (sharedText) {
+        document.getElementById('textInput').value = sharedText;
+        draftFromText();
+      }
+    }
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    initControls();
+    handleIncomingShare();
+  </script>
+</body>
+</html>
