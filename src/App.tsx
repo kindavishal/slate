@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Moon, Sun } from 'lucide-react';
 import { LandingView } from './components/LandingView';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { PWAInstallButton } from './components/PWAInstallButton';
@@ -10,6 +11,7 @@ import {
   syncDraftAcrossPlatforms,
 } from './data/presets';
 import { usePWAInstall } from './hooks/usePWAInstall';
+import { useTheme } from './hooks/useTheme';
 import type { FetchedUrlResponse, PlatformId, SlateDraft } from './types';
 import { analyzeImageFocalPoint } from './utils/smartCrop';
 
@@ -33,6 +35,7 @@ export default function App() {
   const [isFetchingUrl, setIsFetchingUrl] = useState(false);
   const [urlError, setUrlError] = useState<string | null>(null);
   const { isInstallable, isIOS, isInstalled } = usePWAInstall();
+  const { isDark, toggleTheme } = useTheme();
 
   useEffect(() => {
     try {
@@ -297,9 +300,9 @@ export default function App() {
   const showInstallInHeader = !isInstalled && (isInstallable || isIOS);
 
   return (
-    <div className="flex min-h-screen flex-col overflow-x-clip bg-[#FAFAFA] text-[#111315]">
+    <div className="flex min-h-screen flex-col overflow-x-clip bg-[#FAFAFA] text-[#111315] dark:bg-[#0C0D10] dark:text-[#F3F4F6]">
       {/* Strict 3-Zone Minimal Top Bar */}
-      <header className="sticky top-0 z-30 border-b border-[#EAECEF] bg-[#FAFAFA]/92 backdrop-blur-md">
+      <header className="sticky top-0 z-30 border-b border-[#EAECEF] bg-[#FAFAFA]/92 backdrop-blur-md dark:border-[#1E222A] dark:bg-[#0C0D10]/92">
         <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-4 px-4 sm:gap-8 sm:px-6">
           <button
             type="button"
@@ -307,16 +310,16 @@ export default function App() {
               setActiveDraft(null);
               setUrlError(null);
             }}
-            className="text-lg font-semibold tracking-tight text-[#111315] whitespace-nowrap shrink-0"
+            className="text-lg font-semibold tracking-tight text-[#111315] dark:text-[#F3F4F6] whitespace-nowrap shrink-0"
           >
             Slate
           </button>
 
-          <nav className="hidden items-center gap-7 text-sm font-medium text-[#5F6670] md:flex">
+          <nav className="hidden items-center gap-7 text-sm font-medium text-[#5F6670] dark:text-[#9CA3AF] md:flex">
             <button
               type="button"
               onClick={() => setActiveDraft(null)}
-              className="transition-colors hover:text-[#111315] whitespace-nowrap shrink-0"
+              className="transition-colors hover:text-[#111315] dark:hover:text-[#F3F4F6] whitespace-nowrap shrink-0"
             >
               Create
             </button>
@@ -329,13 +332,27 @@ export default function App() {
                   setActiveDraft(createBaseDraft({ platform: 'custom' }));
                 }
               }}
-              className="transition-colors hover:text-[#111315] whitespace-nowrap shrink-0"
+              className="transition-colors hover:text-[#111315] dark:hover:text-[#F3F4F6] whitespace-nowrap shrink-0"
             >
               Studio
             </button>
           </nav>
 
-          <div className="flex items-center shrink-0">
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+              title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+              className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[#E6E8EB] bg-white text-[#5F6670] transition-colors hover:bg-[#F4F5F7] hover:text-[#111315] dark:border-[#242830] dark:bg-[#14161A] dark:text-[#9CA3AF] dark:hover:bg-[#1E222A] dark:hover:text-[#F3F4F6] shrink-0"
+            >
+              {isDark ? (
+                <Sun className="h-4 w-4" aria-hidden="true" />
+              ) : (
+                <Moon className="h-4 w-4" aria-hidden="true" />
+              )}
+            </button>
+
             {showInstallInHeader ? (
               <PWAInstallButton variant="header" />
             ) : activeDraft ? (
@@ -345,7 +362,7 @@ export default function App() {
                   setActiveDraft(null);
                   setUrlError(null);
                 }}
-                className="rounded-lg bg-[#111315] px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-[#272B30] whitespace-nowrap shrink-0 min-h-[40px]"
+                className="rounded-lg bg-[#111315] px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-[#272B30] dark:bg-[#F3F4F6] dark:text-[#0C0D10] dark:hover:bg-white whitespace-nowrap shrink-0 min-h-[40px]"
               >
                 New Slate
               </button>
@@ -353,7 +370,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setActiveDraft(createBaseDraft({ platform: 'x' }))}
-                className="rounded-lg bg-[#111315] px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-[#272B30] whitespace-nowrap shrink-0 min-h-[40px]"
+                className="rounded-lg bg-[#111315] px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-[#272B30] dark:bg-[#F3F4F6] dark:text-[#0C0D10] dark:hover:bg-white whitespace-nowrap shrink-0 min-h-[40px]"
               >
                 Open Studio
               </button>
@@ -380,6 +397,7 @@ export default function App() {
         />
       ) : (
         <LandingView
+          isDark={isDark}
           onSubmitUrl={(url) => fetchUrlIntoDraft(url, false)}
           onUploadMedia={(file) => handleUploadMedia(file, false)}
           onSubmitText={handleSubmitText}
@@ -394,10 +412,10 @@ export default function App() {
       )}
 
       {!activeDraft && (
-        <footer className="mt-auto border-t border-[#EAECEF] bg-[#FAFAFA]">
-          <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 px-4 py-6 text-xs text-[#8B929E] sm:flex-row sm:px-6">
+        <footer className="mt-auto border-t border-[#EAECEF] bg-[#FAFAFA] dark:border-[#1E222A] dark:bg-[#0C0D10]">
+          <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 px-4 py-6 text-xs text-[#8B929E] dark:text-[#7B8390] sm:flex-row sm:px-6">
             <div className="flex items-center gap-2">
-              <span className="font-medium text-[#111315]">Slate</span>
+              <span className="font-medium text-[#111315] dark:text-[#F3F4F6]">Slate</span>
               <span aria-hidden="true">·</span>
               <span>
                 Built by{' '}
@@ -405,7 +423,7 @@ export default function App() {
                   href="https://github.com/kindavishal"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="font-medium text-[#5F6670] transition-colors hover:text-[#111315] hover:underline"
+                  className="font-medium text-[#5F6670] transition-colors hover:text-[#111315] hover:underline dark:text-[#9CA3AF] dark:hover:text-[#F3F4F6]"
                 >
                   @kindavishal
                 </a>
@@ -415,7 +433,7 @@ export default function App() {
               href="https://github.com/kindavishal/slate"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 font-medium text-[#5F6670] transition-colors hover:text-[#111315] hover:underline whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 font-medium text-[#5F6670] transition-colors hover:text-[#111315] hover:underline dark:text-[#9CA3AF] dark:hover:text-[#F3F4F6] whitespace-nowrap shrink-0"
             >
               <svg
                 width="14"

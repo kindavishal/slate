@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
   --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
@@ -14,6 +15,11 @@
     background-color: #FAFAFA;
     color: #111315;
     scroll-behavior: smooth;
+  }
+
+  html.dark {
+    background-color: #0C0D10;
+    color: #F3F4F6;
   }
 
   button,
@@ -69,4 +75,18 @@ input[type="range"].slate-slider::-moz-range-thumb {
   border: 2px solid #FFFFFF;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
   cursor: pointer;
+}
+
+.dark input[type="range"].slate-slider {
+  background: #2A2F38;
+}
+
+.dark input[type="range"].slate-slider::-webkit-slider-thumb {
+  background: #F3F4F6;
+  border-color: #14161A;
+}
+
+.dark input[type="range"].slate-slider::-moz-range-thumb {
+  background: #F3F4F6;
+  border-color: #14161A;
 }

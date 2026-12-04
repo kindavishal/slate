@@ -31,6 +31,7 @@ export interface CanvasBackdrop {
   label: string;
   value: string;
   isDark: boolean;
+  kind: 'solid' | 'gradient';
 }
 
 export interface XPostData {

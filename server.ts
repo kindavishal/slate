@@ -24,6 +24,37 @@ const ALLOWED_IMAGE_TYPES = new Set([
   'image/avif',
 ]);
 
+const DEFAULT_PUBLIC_ORIGIN =
+  'https://ais-pre-pawkwhfp5moypne67emqic-479000834577.asia-east1.run.app';
+
+function sniffRasterImageMime(buffer: Buffer): string | null {
+  if (buffer.length < 12) return null;
+  if (buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff) return 'image/jpeg';
+  if (
+    buffer[0] === 0x89 &&
+    buffer[1] === 0x50 &&
+    buffer[2] === 0x4e &&
+    buffer[3] === 0x47
+  ) {
+    return 'image/png';
+  }
+  if (
+    buffer[0] === 0x47 &&
+    buffer[1] === 0x49 &&
+    buffer[2] === 0x46 &&
+    buffer[3] === 0x38
+  ) {
+    return 'image/gif';
+  }
+  if (
+    buffer.subarray(0, 4).toString('ascii') === 'RIFF' &&
+    buffer.subarray(8, 12).toString('ascii') === 'WEBP'
+  ) {
+    return 'image/webp';
+  }
+  return null;
+}
+
 function isPrivateIPv4(ip: string): boolean {
   const parts = ip.split('.').map((p) => Number.parseInt(p, 10));
   if (parts.length !== 4 || parts.some((n) => Number.isNaN(n) || n < 0 || n > 255)) {
@@ -274,6 +305,15 @@ async function tryFetchTwitter(parsed: URL) {
         };
         media?: {
           photos?: Array<{ url?: string }>;
+          videos?: Array<{ thumbnail_url?: string }>;
+          external?: { thumbnail_url?: string };
+          mosaic?: { formats?: { jpeg?: string } };
+        };
+        quote?: {
+          media?: {
+            photos?: Array<{ url?: string }>;
+            videos?: Array<{ thumbnail_url?: string }>;
+          };
         };
       };
     };
@@ -286,6 +326,14 @@ async function tryFetchTwitter(parsed: URL) {
       timestamp = `${d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })} · ${d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}`;
     }
 
+    const bestTwImage =
+      tw.media?.photos?.[0]?.url ||
+      tw.media?.videos?.[0]?.thumbnail_url ||
+      tw.media?.mosaic?.formats?.jpeg ||
+      tw.media?.external?.thumbnail_url ||
+      tw.quote?.media?.photos?.[0]?.url ||
+      tw.quote?.media?.videos?.[0]?.thumbnail_url;
+
     return {
       detectedPlatform: 'x',
       url: parsed.toString(),
@@ -295,7 +343,7 @@ async function tryFetchTwitter(parsed: URL) {
       handle: `@${cleanText(tw.author?.screen_name || rawUser, 40).replace(/^@/, '')}`,
       title: '',
       body: cleanText(tw.text || '', 900),
-      image: toProxiedUrl(tw.media?.photos?.[0]?.url),
+      image: toProxiedUrl(bestTwImage),
       avatar: toProxiedUrl(tw.author?.avatar_url),
       timestamp,
       metrics: {
@@ -559,12 +607,17 @@ async function startServer() {
       const candidateImage =
         getMeta([
           'meta[property="og:image:secure_url"]',
+          'meta[property="og:image:url"]',
           'meta[property="og:image"]',
+          'meta[name="og:image"]',
           'meta[name="twitter:image:src"]',
           'meta[name="twitter:image"]',
+          'meta[property="twitter:image"]',
+          'meta[itemprop="image"]',
         ]) ||
         $('link[rel="image_src"]').attr('href') ||
         $('article img, main img, figure img').first().attr('src') ||
+        $('article img, main img, figure img').first().attr('data-src') ||
         '';
 
       const rawFavicon =
@@ -614,8 +667,11 @@ async function startServer() {
         MAX_IMAGE_BYTES,
       );
 
-      const mime = contentType.split(';')[0].trim().toLowerCase();
-      if (!ALLOWED_IMAGE_TYPES.has(mime)) {
+      const rawMime = contentType.split(';')[0].trim().toLowerCase();
+      const mime = ALLOWED_IMAGE_TYPES.has(rawMime)
+        ? rawMime
+        : sniffRasterImageMime(buffer);
+      if (!mime || !ALLOWED_IMAGE_TYPES.has(mime)) {
         res.status(415).json({ error: 'Unsupported remote image format.' });
         return;
       }
@@ -630,7 +686,38 @@ async function startServer() {
   });
 
   const resolveSiteOrigin = (req: Request): string => {
-    const envUrl = process.env.APP_URL?.trim();
+    const rawHost = (
+      (req.headers['x-forwarded-host'] as string | undefined) ||
+      req.headers.host ||
+      ''
+    )
+      .split(',')[0]
+      .trim();
+    const safeHost = /^[a-zA-Z0-9.-]+(?::\d{1,5})?$/.test(rawHost) ? rawHost : '';
+    const hostnameOnly = safeHost.split(':')[0].toLowerCase();
+    const isLocalHost =
+      !hostnameOnly ||
+      hostnameOnly === 'localhost' ||
+      hostnameOnly === '127.0.0.1' ||
+      hostnameOnly === '0.0.0.0';
+
+    // Always prefer the real incoming public request host so crawlers hitting
+    // the shared/production URL never receive an auth-walled dev host in og:image.
+    if (!isLocalHost) {
+      const rawProto = (req.headers['x-forwarded-proto'] as string | undefined)
+        ?.split(',')[0]
+        ?.trim()
+        ?.toLowerCase();
+      const proto =
+        rawProto === 'https' || rawProto === 'http'
+          ? rawProto
+          : hostnameOnly.endsWith('.run.app')
+            ? 'https'
+            : req.protocol || 'https';
+      return `${proto}://${safeHost}`;
+    }
+
+    const envUrl = process.env.SITE_URL?.trim() || process.env.SHARED_APP_URL?.trim();
     if (envUrl && envUrl !== 'MY_APP_URL') {
       try {
         const parsed = new URL(envUrl);
@@ -638,24 +725,35 @@ async function startServer() {
           return parsed.origin;
         }
       } catch {
-        // Fall through to validated request host
+        // Fall through to default public origin
       }
     }
-    const rawProto = (req.headers['x-forwarded-proto'] as string | undefined)
-      ?.split(',')[0]
-      ?.trim()
-      ?.toLowerCase();
-    const proto = rawProto === 'https' || rawProto === 'http' ? rawProto : req.protocol || 'https';
-    const rawHost = (
-      (req.headers['x-forwarded-host'] as string | undefined) ||
-      req.headers.host ||
-      'localhost:3000'
-    )
-      .split(',')[0]
-      .trim();
-    const safeHost = /^[a-zA-Z0-9.-]+(?::\d{1,5})?$/.test(rawHost) ? rawHost : 'localhost:3000';
-    return `${proto}://${safeHost}`;
+
+    return DEFAULT_PUBLIC_ORIGIN;
   };
+
+  const hydrateHtmlOrigin = (html: string, origin: string): string =>
+    html.replaceAll(DEFAULT_PUBLIC_ORIGIN, origin).replaceAll('__SITE_URL__', origin);
+
+  // Serve the OpenGraph / Twitter social preview image with crawler-friendly headers
+  const ogImagePath =
+    process.env.NODE_ENV === 'production'
+      ? path.resolve(__dirname, 'dist', 'og-image.jpg')
+      : path.resolve(__dirname, 'public', 'og-image.jpg');
+
+  app.get('/og-image.jpg', async (_req: Request, res: Response, next) => {
+    try {
+      const imgBuf = await fs.readFile(ogImagePath);
+      res.setHeader('Content-Type', 'image/jpeg');
+      res.setHeader('Content-Length', String(imgBuf.byteLength));
+      res.setHeader('Cache-Control', 'public, max-age=86400, stale-while-revalidate=604800');
+      res.setHeader('Access-Control-Allow-Origin', '*');
+      res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
+      res.status(200).send(imgBuf);
+    } catch (err) {
+      next(err);
+    }
+  });
 
   app.get('/robots.txt', (req: Request, res: Response) => {
     const origin = resolveSiteOrigin(req);
@@ -742,7 +840,7 @@ export class ErrorOverlay {}
       try {
         const origin = resolveSiteOrigin(req);
         const rawHtml = await fs.readFile(path.resolve(__dirname, 'index.html'), 'utf-8');
-        const hydrated = rawHtml.replaceAll('__SITE_URL__', origin);
+        const hydrated = hydrateHtmlOrigin(rawHtml, origin);
         const transformed = await vite.transformIndexHtml(req.originalUrl, hydrated);
         res.status(200).setHeader('Content-Type', 'text/html; charset=utf-8').send(transformed);
       } catch (err) {
@@ -757,7 +855,7 @@ export class ErrorOverlay {}
     app.use(express.static(distPath, { index: false }));
     app.get('*', (req: Request, res: Response) => {
       const origin = resolveSiteOrigin(req);
-      const hydrated = prodHtmlTemplate.replaceAll('__SITE_URL__', origin);
+      const hydrated = hydrateHtmlOrigin(prodHtmlTemplate, origin);
       res.status(200).setHeader('Content-Type', 'text/html; charset=utf-8').send(hydrated);
     });
   }

@@ -255,7 +255,7 @@ export const StudioView: React.FC<StudioViewProps> = ({
     onClearAvatar: () => void,
   ) => (
     <div className="space-y-2">
-      <span className="block text-xs font-medium text-[#374151]">Avatar</span>
+      <span className="block text-xs font-medium text-[#374151] dark:text-[#D1D5DB]">Avatar</span>
       <div className="flex flex-wrap items-center gap-2">
         {AVATAR_COLORS.map((c) => (
           <button
@@ -264,7 +264,7 @@ export const StudioView: React.FC<StudioViewProps> = ({
             onClick={() => onColorChange(c)}
             className={`h-7 w-7 rounded-full border-2 transition-transform ${
               currentColor === c && !currentAvatarUrl
-                ? 'scale-110 border-[#111315]'
+                ? 'scale-110 border-[#111315] dark:border-[#F3F4F6]'
                 : 'border-transparent'
             }`}
             style={{ backgroundColor: c }}
@@ -285,7 +285,7 @@ export const StudioView: React.FC<StudioViewProps> = ({
         <button
           type="button"
           onClick={() => avatarInputRef.current?.click()}
-          className="rounded-lg border border-[#DCDFE4] bg-white px-2.5 py-1.5 text-xs font-medium text-[#111315] hover:bg-[#F4F5F7]"
+          className="rounded-lg border border-[#DCDFE4] bg-white px-2.5 py-1.5 text-xs font-medium text-[#111315] hover:bg-[#F4F5F7] dark:border-[#2A2F38] dark:bg-[#1A1D24] dark:text-[#F3F4F6] dark:hover:bg-[#232832]"
         >
           {currentAvatarUrl ? 'Change photo' : 'Upload photo'}
         </button>
@@ -293,7 +293,7 @@ export const StudioView: React.FC<StudioViewProps> = ({
           <button
             type="button"
             onClick={onClearAvatar}
-            className="text-xs text-[#6B7280] hover:text-[#B91C1C]"
+            className="text-xs text-[#6B7280] hover:text-[#B91C1C] dark:text-[#9CA3AF] dark:hover:text-[#F87171]"
           >
             Clear
           </button>
@@ -305,13 +305,13 @@ export const StudioView: React.FC<StudioViewProps> = ({
   const renderAttachmentControls = () => {
     if (draft.platform === 'email') return null;
     return (
-      <div className="space-y-2 border-t border-[#EFEFF2] pt-3">
-        <span className="block text-xs font-medium text-[#374151]">Attached Image</span>
+      <div className="space-y-2 border-t border-[#EFEFF2] pt-3 dark:border-[#22262E]">
+        <span className="block text-xs font-medium text-[#374151] dark:text-[#D1D5DB]">Attached Image</span>
         <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={() => mediaInputRef.current?.click()}
-            className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-[#DCDFE4] bg-white px-3 py-2 text-xs font-medium text-[#111315] hover:bg-[#F4F5F7] min-h-[40px]"
+            className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-[#DCDFE4] bg-white px-3 py-2 text-xs font-medium text-[#111315] hover:bg-[#F4F5F7] dark:border-[#2A2F38] dark:bg-[#1A1D24] dark:text-[#F3F4F6] dark:hover:bg-[#232832] min-h-[40px]"
           >
             <ImagePlus className="h-3.5 w-3.5" aria-hidden="true" />
             <span>{activeMediaUrl ? 'Replace Image' : 'Attach Image'}</span>
@@ -320,7 +320,7 @@ export const StudioView: React.FC<StudioViewProps> = ({
             <button
               type="button"
               onClick={() => onChangeDraft((prev) => setActiveMediaUrl(prev, ''))}
-              className="inline-flex items-center justify-center rounded-xl border border-[#E6E8EB] px-3 text-[#5F6670] hover:bg-[#FEF2F2] hover:text-[#B91C1C] min-h-[40px]"
+              className="inline-flex items-center justify-center rounded-xl border border-[#E6E8EB] px-3 text-[#5F6670] hover:bg-[#FEF2F2] hover:text-[#B91C1C] dark:border-[#2A2F38] dark:text-[#9CA3AF] dark:hover:bg-[#2D1619] dark:hover:text-[#F87171] min-h-[40px]"
               aria-label="Remove attached image"
             >
               <Trash2 className="h-3.5 w-3.5" />
@@ -333,9 +333,9 @@ export const StudioView: React.FC<StudioViewProps> = ({
 
   const renderPlatformContentEditor = () => {
     const inputCls =
-      'w-full rounded-xl border border-[#E2E5EA] bg-white px-3 py-2 text-xs text-[#111315] placeholder:text-[#8B929E] focus:border-[#111315] focus:outline-none min-h-[40px]';
+      'w-full rounded-xl border border-[#E2E5EA] bg-white px-3 py-2 text-xs text-[#111315] placeholder:text-[#8B929E] focus:border-[#111315] focus:outline-none dark:border-[#2A2F38] dark:bg-[#1A1D24] dark:text-[#F3F4F6] dark:placeholder:text-[#6B7280] dark:focus:border-[#9CA3AF] min-h-[40px]';
     const areaCls =
-      'w-full resize-y rounded-xl border border-[#E2E5EA] bg-white px-3 py-2.5 text-xs leading-relaxed text-[#111315] placeholder:text-[#8B929E] focus:border-[#111315] focus:outline-none';
+      'w-full resize-y rounded-xl border border-[#E2E5EA] bg-white px-3 py-2.5 text-xs leading-relaxed text-[#111315] placeholder:text-[#8B929E] focus:border-[#111315] focus:outline-none dark:border-[#2A2F38] dark:bg-[#1A1D24] dark:text-[#F3F4F6] dark:placeholder:text-[#6B7280] dark:focus:border-[#9CA3AF]';
 
     switch (draft.platform) {
       case 'custom': {
@@ -345,7 +345,7 @@ export const StudioView: React.FC<StudioViewProps> = ({
         return (
           <div className="space-y-4">
             <label className="block space-y-1">
-              <span className="text-xs font-medium text-[#374151]">Top Label / Eyebrow</span>
+              <span className="text-xs font-medium text-[#374151] dark:text-[#D1D5DB]">Top Label / Eyebrow</span>
               <input
                 type="text"
                 value={c.eyebrow}
@@ -355,7 +355,7 @@ export const StudioView: React.FC<StudioViewProps> = ({
               />
             </label>
             <label className="block space-y-1">
-              <span className="text-xs font-medium text-[#374151]">Headline</span>
+              <span className="text-xs font-medium text-[#374151] dark:text-[#D1D5DB]">Headline</span>
               <input
                 type="text"
                 value={c.title}
@@ -365,7 +365,7 @@ export const StudioView: React.FC<StudioViewProps> = ({
               />
             </label>
             <label className="block space-y-1">
-              <span className="text-xs font-medium text-[#374151]">Body / Quote</span>
+              <span className="text-xs font-medium text-[#374151] dark:text-[#D1D5DB]">Body / Quote</span>
               <textarea
                 rows={4}
                 value={c.body}
@@ -373,15 +373,15 @@ export const StudioView: React.FC<StudioViewProps> = ({
                 placeholder="Write freely — leave blank for a pure photo frame..."
                 className={areaCls}
               />
-              <span className="block text-[11px] text-[#8B929E]">
+              <span className="block text-[11px] text-[#8B929E] dark:text-[#7B8390]">
                 Supports **bold** emphasis. Clear any field to hide it.
               </span>
             </label>
 
             <div className="grid grid-cols-2 gap-2.5">
               <div className="space-y-1.5">
-                <span className="block text-xs font-medium text-[#374151]">Alignment</span>
-                <div className="grid grid-cols-2 gap-1 rounded-xl bg-[#F3F4F6] p-1">
+                <span className="block text-xs font-medium text-[#374151] dark:text-[#D1D5DB]">Alignment</span>
+                <div className="grid grid-cols-2 gap-1 rounded-xl bg-[#F3F4F6] p-1 dark:bg-[#1B1E24]">
                   {(['left', 'center'] as const).map((align) => (
                     <button
                       key={align}
@@ -389,8 +389,8 @@ export const StudioView: React.FC<StudioViewProps> = ({
                       onClick={() => setCustom({ align })}
                       className={`rounded-lg py-1.5 text-xs font-medium capitalize transition-colors ${
                         c.align === align
-                          ? 'bg-white text-[#111315] shadow-xs'
-                          : 'text-[#5F6670] hover:text-[#111315]'
+                          ? 'bg-white text-[#111315] shadow-xs dark:bg-[#232730] dark:text-[#F3F4F6]'
+                          : 'text-[#5F6670] hover:text-[#111315] dark:text-[#9CA3AF] dark:hover:text-[#F3F4F6]'
                       }`}
                     >
                       {align}
@@ -400,8 +400,8 @@ export const StudioView: React.FC<StudioViewProps> = ({
               </div>
 
               <div className="space-y-1.5">
-                <span className="block text-xs font-medium text-[#374151]">Media Slot</span>
-                <div className="grid grid-cols-2 gap-1 rounded-xl bg-[#F3F4F6] p-1">
+                <span className="block text-xs font-medium text-[#374151] dark:text-[#D1D5DB]">Media Slot</span>
+                <div className="grid grid-cols-2 gap-1 rounded-xl bg-[#F3F4F6] p-1 dark:bg-[#1B1E24]">
                   {(['top', 'bottom'] as const).map((pos) => (
                     <button
                       key={pos}
@@ -409,8 +409,8 @@ export const StudioView: React.FC<StudioViewProps> = ({
                       onClick={() => setCustom({ mediaPosition: pos })}
                       className={`rounded-lg py-1.5 text-xs font-medium capitalize transition-colors ${
                         c.mediaPosition === pos
-                          ? 'bg-white text-[#111315] shadow-xs'
-                          : 'text-[#5F6670] hover:text-[#111315]'
+                          ? 'bg-white text-[#111315] shadow-xs dark:bg-[#232730] dark:text-[#F3F4F6]'
+                          : 'text-[#5F6670] hover:text-[#111315] dark:text-[#9CA3AF] dark:hover:text-[#F3F4F6]'
                       }`}
                     >
                       {pos}
@@ -424,7 +424,7 @@ export const StudioView: React.FC<StudioViewProps> = ({
 
             {c.mediaUrl && (
               <div className="space-y-1.5">
-                <span className="block text-xs font-medium text-[#374151]">Media Crop Shape</span>
+                <span className="block text-xs font-medium text-[#374151] dark:text-[#D1D5DB]">Media Crop Shape</span>
                 <div className="grid grid-cols-4 gap-1.5">
                   {(
                     [
@@ -440,8 +440,8 @@ export const StudioView: React.FC<StudioViewProps> = ({
                       onClick={() => setCustom({ mediaAspect: opt.value })}
                       className={`rounded-lg border py-1.5 font-mono text-[11px] font-medium transition-colors ${
                         c.mediaAspect === opt.value
-                          ? 'border-[#111315] bg-[#111315] text-white'
-                          : 'border-[#E6E8EB] bg-white text-[#5F6670] hover:text-[#111315]'
+                          ? 'border-[#111315] bg-[#111315] text-white dark:border-[#F3F4F6] dark:bg-[#F3F4F6] dark:text-[#0C0D10]'
+                          : 'border-[#E6E8EB] bg-white text-[#5F6670] hover:text-[#111315] dark:border-[#2A2F38] dark:bg-[#1A1D24] dark:text-[#9CA3AF] dark:hover:text-[#F3F4F6]'
                       }`}
                     >
                       {opt.label}
@@ -451,13 +451,13 @@ export const StudioView: React.FC<StudioViewProps> = ({
               </div>
             )}
 
-            <label className="flex cursor-pointer items-center justify-between border-t border-[#EFEFF2] pt-3 text-xs font-medium text-[#374151]">
+            <label className="flex cursor-pointer items-center justify-between border-t border-[#EFEFF2] pt-3 text-xs font-medium text-[#374151] dark:border-[#22262E] dark:text-[#D1D5DB]">
               <span>Show Author Credit</span>
               <input
                 type="checkbox"
                 checked={c.showAuthor}
                 onChange={(e) => setCustom({ showAuthor: e.target.checked })}
-                className="h-4 w-4 accent-[#111315]"
+                className="h-4 w-4 accent-[#111315] dark:accent-[#F3F4F6]"
               />
             </label>
 
@@ -465,7 +465,7 @@ export const StudioView: React.FC<StudioViewProps> = ({
               <div className="space-y-3">
                 <div className="grid grid-cols-2 gap-2.5">
                   <label className="block space-y-1">
-                    <span className="text-xs font-medium text-[#374151]">Author</span>
+                    <span className="text-xs font-medium text-[#374151] dark:text-[#D1D5DB]">Author</span>
                     <input
                       type="text"
                       value={c.author}
@@ -474,7 +474,7 @@ export const StudioView: React.FC<StudioViewProps> = ({
                     />
                   </label>
                   <label className="block space-y-1">
-                    <span className="text-xs font-medium text-[#374151]">Subtitle</span>
+                    <span className="text-xs font-medium text-[#374151] dark:text-[#D1D5DB]">Subtitle</span>
                     <input
                       type="text"
                       value={c.subtitle}
@@ -492,20 +492,20 @@ export const StudioView: React.FC<StudioViewProps> = ({
               </div>
             )}
 
-            <label className="flex cursor-pointer items-center justify-between border-t border-[#EFEFF2] pt-3 text-xs font-medium text-[#374151]">
+            <label className="flex cursor-pointer items-center justify-between border-t border-[#EFEFF2] pt-3 text-xs font-medium text-[#374151] dark:border-[#22262E] dark:text-[#D1D5DB]">
               <span>Show Footer Metadata</span>
               <input
                 type="checkbox"
                 checked={c.showFooter}
                 onChange={(e) => setCustom({ showFooter: e.target.checked })}
-                className="h-4 w-4 accent-[#111315]"
+                className="h-4 w-4 accent-[#111315] dark:accent-[#F3F4F6]"
               />
             </label>
 
             {c.showFooter && (
               <div className="grid grid-cols-2 gap-2.5">
                 <label className="block space-y-1">
-                  <span className="text-xs font-medium text-[#374151]">Source / Left</span>
+                  <span className="text-xs font-medium text-[#374151] dark:text-[#D1D5DB]">Source / Left</span>
                   <input
                     type="text"
                     value={c.footerLeft}
@@ -515,7 +515,7 @@ export const StudioView: React.FC<StudioViewProps> = ({
                   />
                 </label>
                 <label className="block space-y-1">
-                  <span className="text-xs font-medium text-[#374151]">Date / Right</span>
+                  <span className="text-xs font-medium text-[#374151] dark:text-[#D1D5DB]">Date / Right</span>
                   <input
                     type="text"
                     value={c.footerRight}
@@ -538,17 +538,17 @@ export const StudioView: React.FC<StudioViewProps> = ({
           <div className="space-y-4">
             <div className="grid grid-cols-2 gap-2.5">
               <label className="block space-y-1">
-                <span className="text-xs font-medium text-[#374151]">Display Name</span>
+                <span className="text-xs font-medium text-[#374151] dark:text-[#D1D5DB]">Display Name</span>
                 <input type="text" value={t.name} onChange={(e) => setX({ name: e.target.value })} className={inputCls} />
               </label>
               <label className="block space-y-1">
-                <span className="text-xs font-medium text-[#374151]">Handle</span>
+                <span className="text-xs font-medium text-[#374151] dark:text-[#D1D5DB]">Handle</span>
                 <input type="text" value={t.handle} onChange={(e) => setX({ handle: e.target.value })} className={inputCls} />
               </label>
             </div>
             <div className="grid grid-cols-2 gap-2.5">
               <label className="block space-y-1">
-                <span className="text-xs font-medium text-[#374151]">Verified</span>
+                <span className="text-xs font-medium text-[#374151] dark:text-[#D1D5DB]">Verified</span>
                 <select
                   value={t.verified}
                   onChange={(e) => setX({ verified: e.target.value as VerifiedBadgeType })}
@@ -560,7 +560,7 @@ export const StudioView: React.FC<StudioViewProps> = ({
                 </select>
               </label>
               <label className="block space-y-1">
-                <span className="text-xs font-medium text-[#374151]">Timestamp</span>
+                <span className="text-xs font-medium text-[#374151] dark:text-[#D1D5DB]">Timestamp</span>
                 <input type="text" value={t.timestamp} onChange={(e) => setX({ timestamp: e.target.value })} className={inputCls} />
               </label>
             </div>
@@ -571,38 +571,38 @@ export const StudioView: React.FC<StudioViewProps> = ({
               () => setX({ avatarUrl: '' }),
             )}
             <label className="block space-y-1">
-              <span className="text-xs font-medium text-[#374151]">Post Text</span>
+              <span className="text-xs font-medium text-[#374151] dark:text-[#D1D5DB]">Post Text</span>
               <textarea rows={4} value={t.body} onChange={(e) => setX({ body: e.target.value })} className={areaCls} />
-              <span className="block text-[11px] text-[#8B929E]">
+              <span className="block text-[11px] text-[#8B929E] dark:text-[#7B8390]">
                 Supports **bold**, #hashtags, and @mentions.
               </span>
             </label>
             {renderAttachmentControls()}
-            <label className="flex cursor-pointer items-center justify-between border-t border-[#EFEFF2] pt-3 text-xs font-medium text-[#374151]">
+            <label className="flex cursor-pointer items-center justify-between border-t border-[#EFEFF2] pt-3 text-xs font-medium text-[#374151] dark:border-[#22262E] dark:text-[#D1D5DB]">
               <span>Show Engagement Metrics</span>
               <input
                 type="checkbox"
                 checked={t.showMetrics}
                 onChange={(e) => setX({ showMetrics: e.target.checked })}
-                className="h-4 w-4 accent-[#111315]"
+                className="h-4 w-4 accent-[#111315] dark:accent-[#F3F4F6]"
               />
             </label>
             {t.showMetrics && (
               <div className="grid grid-cols-2 gap-2.5">
                 <label className="block space-y-1">
-                  <span className="text-xs font-medium text-[#374151]">Replies</span>
+                  <span className="text-xs font-medium text-[#374151] dark:text-[#D1D5DB]">Replies</span>
                   <input type="text" value={t.replies} onChange={(e) => setX({ replies: e.target.value })} className={inputCls} />
                 </label>
                 <label className="block space-y-1">
-                  <span className="text-xs font-medium text-[#374151]">Reposts</span>
+                  <span className="text-xs font-medium text-[#374151] dark:text-[#D1D5DB]">Reposts</span>
                   <input type="text" value={t.reposts} onChange={(e) => setX({ reposts: e.target.value })} className={inputCls} />
                 </label>
                 <label className="block space-y-1">
-                  <span className="text-xs font-medium text-[#374151]">Likes</span>
+                  <span className="text-xs font-medium text-[#374151] dark:text-[#D1D5DB]">Likes</span>
                   <input type="text" value={t.likes} onChange={(e) => setX({ likes: e.target.value })} className={inputCls} />
                 </label>
                 <label className="block space-y-1">
-                  <span className="text-xs font-medium text-[#374151]">Views</span>
+                  <span className="text-xs font-medium text-[#374151] dark:text-[#D1D5DB]">Views</span>
                   <input type="text" value={t.views} onChange={(e) => setX({ views: e.target.value })} className={inputCls} />
                 </label>
               </div>
@@ -619,40 +619,40 @@ export const StudioView: React.FC<StudioViewProps> = ({
           <div className="space-y-4">
             <div className="grid grid-cols-2 gap-2.5">
               <label className="block space-y-1">
-                <span className="text-xs font-medium text-[#374151]">Subreddit</span>
+                <span className="text-xs font-medium text-[#374151] dark:text-[#D1D5DB]">Subreddit</span>
                 <input type="text" value={rd.subreddit} onChange={(e) => setRd({ subreddit: e.target.value })} className={inputCls} />
               </label>
               <label className="block space-y-1">
-                <span className="text-xs font-medium text-[#374151]">Author</span>
+                <span className="text-xs font-medium text-[#374151] dark:text-[#D1D5DB]">Author</span>
                 <input type="text" value={rd.author} onChange={(e) => setRd({ author: e.target.value })} className={inputCls} />
               </label>
             </div>
             <div className="grid grid-cols-2 gap-2.5">
               <label className="block space-y-1">
-                <span className="text-xs font-medium text-[#374151]">Flair</span>
+                <span className="text-xs font-medium text-[#374151] dark:text-[#D1D5DB]">Flair</span>
                 <input type="text" value={rd.flair} onChange={(e) => setRd({ flair: e.target.value })} placeholder="Optional" className={inputCls} />
               </label>
               <label className="block space-y-1">
-                <span className="text-xs font-medium text-[#374151]">Time Ago</span>
+                <span className="text-xs font-medium text-[#374151] dark:text-[#D1D5DB]">Time Ago</span>
                 <input type="text" value={rd.time} onChange={(e) => setRd({ time: e.target.value })} className={inputCls} />
               </label>
             </div>
             <label className="block space-y-1">
-              <span className="text-xs font-medium text-[#374151]">Post Title</span>
+              <span className="text-xs font-medium text-[#374151] dark:text-[#D1D5DB]">Post Title</span>
               <input type="text" value={rd.title} onChange={(e) => setRd({ title: e.target.value })} className={inputCls} />
             </label>
             <label className="block space-y-1">
-              <span className="text-xs font-medium text-[#374151]">Body</span>
+              <span className="text-xs font-medium text-[#374151] dark:text-[#D1D5DB]">Body</span>
               <textarea rows={4} value={rd.body} onChange={(e) => setRd({ body: e.target.value })} className={areaCls} />
             </label>
             {renderAttachmentControls()}
-            <div className="grid grid-cols-2 gap-2.5 border-t border-[#EFEFF2] pt-3">
+            <div className="grid grid-cols-2 gap-2.5 border-t border-[#EFEFF2] pt-3 dark:border-[#22262E]">
               <label className="block space-y-1">
-                <span className="text-xs font-medium text-[#374151]">Upvotes</span>
+                <span className="text-xs font-medium text-[#374151] dark:text-[#D1D5DB]">Upvotes</span>
                 <input type="text" value={rd.upvotes} onChange={(e) => setRd({ upvotes: e.target.value })} className={inputCls} />
               </label>
               <label className="block space-y-1">
-                <span className="text-xs font-medium text-[#374151]">Comments</span>
+                <span className="text-xs font-medium text-[#374151] dark:text-[#D1D5DB]">Comments</span>
                 <input type="text" value={rd.comments} onChange={(e) => setRd({ comments: e.target.value })} className={inputCls} />
               </label>
             </div>
@@ -668,21 +668,21 @@ export const StudioView: React.FC<StudioViewProps> = ({
           <div className="space-y-4">
             <div className="grid grid-cols-2 gap-2.5">
               <label className="block space-y-1">
-                <span className="text-xs font-medium text-[#374151]">Username</span>
+                <span className="text-xs font-medium text-[#374151] dark:text-[#D1D5DB]">Username</span>
                 <input type="text" value={ig.username} onChange={(e) => setIg({ username: e.target.value })} className={inputCls} />
               </label>
               <label className="block space-y-1">
-                <span className="text-xs font-medium text-[#374151]">Location</span>
+                <span className="text-xs font-medium text-[#374151] dark:text-[#D1D5DB]">Location</span>
                 <input type="text" value={ig.location} onChange={(e) => setIg({ location: e.target.value })} className={inputCls} />
               </label>
             </div>
-            <label className="flex cursor-pointer items-center justify-between text-xs font-medium text-[#374151]">
+            <label className="flex cursor-pointer items-center justify-between text-xs font-medium text-[#374151] dark:text-[#D1D5DB]">
               <span>Verified Badge</span>
               <input
                 type="checkbox"
                 checked={ig.verified}
                 onChange={(e) => setIg({ verified: e.target.checked })}
-                className="h-4 w-4 accent-[#111315]"
+                className="h-4 w-4 accent-[#111315] dark:accent-[#F3F4F6]"
               />
             </label>
             {renderAvatarControls(
@@ -692,13 +692,15 @@ export const StudioView: React.FC<StudioViewProps> = ({
               () => setIg({ avatarUrl: '' }),
             )}
             <div className="space-y-2">
-              <span className="block text-xs font-medium text-[#374151]">Visual Mode</span>
-              <div className="grid grid-cols-2 gap-1.5 rounded-xl bg-[#F3F4F6] p-1">
+              <span className="block text-xs font-medium text-[#374151] dark:text-[#D1D5DB]">Visual Mode</span>
+              <div className="grid grid-cols-2 gap-1.5 rounded-xl bg-[#F3F4F6] p-1 dark:bg-[#1B1E24]">
                 <button
                   type="button"
                   onClick={() => setIg({ mediaMode: 'photo' })}
                   className={`rounded-lg py-1.5 text-xs font-medium transition-colors ${
-                    ig.mediaMode === 'photo' ? 'bg-white text-[#111315] shadow-xs' : 'text-[#5F6670]'
+                    ig.mediaMode === 'photo'
+                      ? 'bg-white text-[#111315] shadow-xs dark:bg-[#232730] dark:text-[#F3F4F6]'
+                      : 'text-[#5F6670] dark:text-[#9CA3AF]'
                   }`}
                 >
                   Photo
@@ -707,7 +709,9 @@ export const StudioView: React.FC<StudioViewProps> = ({
                   type="button"
                   onClick={() => setIg({ mediaMode: 'text' })}
                   className={`rounded-lg py-1.5 text-xs font-medium transition-colors ${
-                    ig.mediaMode === 'text' ? 'bg-white text-[#111315] shadow-xs' : 'text-[#5F6670]'
+                    ig.mediaMode === 'text'
+                      ? 'bg-white text-[#111315] shadow-xs dark:bg-[#232730] dark:text-[#F3F4F6]'
+                      : 'text-[#5F6670] dark:text-[#9CA3AF]'
                   }`}
                 >
                   Text Slide
@@ -727,16 +731,16 @@ export const StudioView: React.FC<StudioViewProps> = ({
             </div>
             <div className="grid grid-cols-2 gap-2.5">
               <label className="block space-y-1">
-                <span className="text-xs font-medium text-[#374151]">Likes Label</span>
+                <span className="text-xs font-medium text-[#374151] dark:text-[#D1D5DB]">Likes Label</span>
                 <input type="text" value={ig.likes} onChange={(e) => setIg({ likes: e.target.value })} className={inputCls} />
               </label>
               <label className="block space-y-1">
-                <span className="text-xs font-medium text-[#374151]">Time Ago</span>
+                <span className="text-xs font-medium text-[#374151] dark:text-[#D1D5DB]">Time Ago</span>
                 <input type="text" value={ig.time} onChange={(e) => setIg({ time: e.target.value })} className={inputCls} />
               </label>
             </div>
             <label className="block space-y-1">
-              <span className="text-xs font-medium text-[#374151]">Caption</span>
+              <span className="text-xs font-medium text-[#374151] dark:text-[#D1D5DB]">Caption</span>
               <textarea rows={3} value={ig.caption} onChange={(e) => setIg({ caption: e.target.value })} className={areaCls} />
             </label>
           </div>
@@ -751,21 +755,21 @@ export const StudioView: React.FC<StudioViewProps> = ({
           <div className="space-y-4">
             <div className="grid grid-cols-2 gap-2.5">
               <label className="block space-y-1">
-                <span className="text-xs font-medium text-[#374151]">Author Name</span>
+                <span className="text-xs font-medium text-[#374151] dark:text-[#D1D5DB]">Author Name</span>
                 <input type="text" value={li.name} onChange={(e) => setLi({ name: e.target.value })} className={inputCls} />
               </label>
               <label className="block space-y-1">
-                <span className="text-xs font-medium text-[#374151]">Time</span>
+                <span className="text-xs font-medium text-[#374151] dark:text-[#D1D5DB]">Time</span>
                 <input type="text" value={li.time} onChange={(e) => setLi({ time: e.target.value })} className={inputCls} />
               </label>
             </div>
             <div className="grid grid-cols-[1fr_92px] gap-2.5">
               <label className="block space-y-1">
-                <span className="text-xs font-medium text-[#374151]">Headline</span>
+                <span className="text-xs font-medium text-[#374151] dark:text-[#D1D5DB]">Headline</span>
                 <input type="text" value={li.headline} onChange={(e) => setLi({ headline: e.target.value })} className={inputCls} />
               </label>
               <label className="block space-y-1">
-                <span className="text-xs font-medium text-[#374151]">Degree</span>
+                <span className="text-xs font-medium text-[#374151] dark:text-[#D1D5DB]">Degree</span>
                 <input type="text" value={li.degree} onChange={(e) => setLi({ degree: e.target.value })} className={inputCls} />
               </label>
             </div>
@@ -776,24 +780,24 @@ export const StudioView: React.FC<StudioViewProps> = ({
               () => setLi({ avatarUrl: '' }),
             )}
             <label className="block space-y-1">
-              <span className="text-xs font-medium text-[#374151]">Post Body</span>
+              <span className="text-xs font-medium text-[#374151] dark:text-[#D1D5DB]">Post Body</span>
               <textarea rows={4} value={li.body} onChange={(e) => setLi({ body: e.target.value })} className={areaCls} />
-              <span className="block text-[11px] text-[#8B929E]">
+              <span className="block text-[11px] text-[#8B929E] dark:text-[#7B8390]">
                 Supports **bold** and #hashtags.
               </span>
             </label>
             {renderAttachmentControls()}
-            <div className="grid grid-cols-3 gap-2 border-t border-[#EFEFF2] pt-3">
+            <div className="grid grid-cols-3 gap-2 border-t border-[#EFEFF2] pt-3 dark:border-[#22262E]">
               <label className="block space-y-1">
-                <span className="text-xs font-medium text-[#374151]">Reactions</span>
+                <span className="text-xs font-medium text-[#374151] dark:text-[#D1D5DB]">Reactions</span>
                 <input type="text" value={li.reactions} onChange={(e) => setLi({ reactions: e.target.value })} className={inputCls} />
               </label>
               <label className="block space-y-1">
-                <span className="text-xs font-medium text-[#374151]">Comments</span>
+                <span className="text-xs font-medium text-[#374151] dark:text-[#D1D5DB]">Comments</span>
                 <input type="text" value={li.comments} onChange={(e) => setLi({ comments: e.target.value })} className={inputCls} />
               </label>
               <label className="block space-y-1">
-                <span className="text-xs font-medium text-[#374151]">Reposts</span>
+                <span className="text-xs font-medium text-[#374151] dark:text-[#D1D5DB]">Reposts</span>
                 <input type="text" value={li.reposts} onChange={(e) => setLi({ reposts: e.target.value })} className={inputCls} />
               </label>
             </div>
@@ -809,21 +813,21 @@ export const StudioView: React.FC<StudioViewProps> = ({
           <div className="space-y-4">
             <div className="grid grid-cols-2 gap-2.5">
               <label className="block space-y-1">
-                <span className="text-xs font-medium text-[#374151]">Page / Author</span>
+                <span className="text-xs font-medium text-[#374151] dark:text-[#D1D5DB]">Page / Author</span>
                 <input type="text" value={fb.name} onChange={(e) => setFb({ name: e.target.value })} className={inputCls} />
               </label>
               <label className="block space-y-1">
-                <span className="text-xs font-medium text-[#374151]">Timestamp</span>
+                <span className="text-xs font-medium text-[#374151] dark:text-[#D1D5DB]">Timestamp</span>
                 <input type="text" value={fb.time} onChange={(e) => setFb({ time: e.target.value })} className={inputCls} />
               </label>
             </div>
-            <label className="flex cursor-pointer items-center justify-between text-xs font-medium text-[#374151]">
+            <label className="flex cursor-pointer items-center justify-between text-xs font-medium text-[#374151] dark:text-[#D1D5DB]">
               <span>Verified Badge</span>
               <input
                 type="checkbox"
                 checked={fb.verified}
                 onChange={(e) => setFb({ verified: e.target.checked })}
-                className="h-4 w-4 accent-[#111315]"
+                className="h-4 w-4 accent-[#111315] dark:accent-[#F3F4F6]"
               />
             </label>
             {renderAvatarControls(
@@ -833,31 +837,31 @@ export const StudioView: React.FC<StudioViewProps> = ({
               () => setFb({ avatarUrl: '' }),
             )}
             <label className="block space-y-1">
-              <span className="text-xs font-medium text-[#374151]">Post Text</span>
+              <span className="text-xs font-medium text-[#374151] dark:text-[#D1D5DB]">Post Text</span>
               <textarea rows={3} value={fb.body} onChange={(e) => setFb({ body: e.target.value })} className={areaCls} />
             </label>
             {renderAttachmentControls()}
             <div className="grid grid-cols-2 gap-2.5">
               <label className="block space-y-1">
-                <span className="text-xs font-medium text-[#374151]">Link Domain</span>
+                <span className="text-xs font-medium text-[#374151] dark:text-[#D1D5DB]">Link Domain</span>
                 <input type="text" value={fb.linkDomain} onChange={(e) => setFb({ linkDomain: e.target.value })} placeholder="Optional" className={inputCls} />
               </label>
               <label className="block space-y-1">
-                <span className="text-xs font-medium text-[#374151]">Link Headline</span>
+                <span className="text-xs font-medium text-[#374151] dark:text-[#D1D5DB]">Link Headline</span>
                 <input type="text" value={fb.linkTitle} onChange={(e) => setFb({ linkTitle: e.target.value })} placeholder="Optional" className={inputCls} />
               </label>
             </div>
-            <div className="grid grid-cols-3 gap-2 border-t border-[#EFEFF2] pt-3">
+            <div className="grid grid-cols-3 gap-2 border-t border-[#EFEFF2] pt-3 dark:border-[#22262E]">
               <label className="block space-y-1">
-                <span className="text-xs font-medium text-[#374151]">Reactions</span>
+                <span className="text-xs font-medium text-[#374151] dark:text-[#D1D5DB]">Reactions</span>
                 <input type="text" value={fb.reactions} onChange={(e) => setFb({ reactions: e.target.value })} className={inputCls} />
               </label>
               <label className="block space-y-1">
-                <span className="text-xs font-medium text-[#374151]">Comments</span>
+                <span className="text-xs font-medium text-[#374151] dark:text-[#D1D5DB]">Comments</span>
                 <input type="text" value={fb.comments} onChange={(e) => setFb({ comments: e.target.value })} className={inputCls} />
               </label>
               <label className="block space-y-1">
-                <span className="text-xs font-medium text-[#374151]">Shares</span>
+                <span className="text-xs font-medium text-[#374151] dark:text-[#D1D5DB]">Shares</span>
                 <input type="text" value={fb.shares} onChange={(e) => setFb({ shares: e.target.value })} className={inputCls} />
               </label>
             </div>
@@ -873,21 +877,21 @@ export const StudioView: React.FC<StudioViewProps> = ({
           <div className="space-y-4">
             <div className="grid grid-cols-2 gap-2.5">
               <label className="block space-y-1">
-                <span className="text-xs font-medium text-[#374151]">Username</span>
+                <span className="text-xs font-medium text-[#374151] dark:text-[#D1D5DB]">Username</span>
                 <input type="text" value={th.username} onChange={(e) => setTh({ username: e.target.value })} className={inputCls} />
               </label>
               <label className="block space-y-1">
-                <span className="text-xs font-medium text-[#374151]">Time</span>
+                <span className="text-xs font-medium text-[#374151] dark:text-[#D1D5DB]">Time</span>
                 <input type="text" value={th.time} onChange={(e) => setTh({ time: e.target.value })} className={inputCls} />
               </label>
             </div>
-            <label className="flex cursor-pointer items-center justify-between text-xs font-medium text-[#374151]">
+            <label className="flex cursor-pointer items-center justify-between text-xs font-medium text-[#374151] dark:text-[#D1D5DB]">
               <span>Verified Badge</span>
               <input
                 type="checkbox"
                 checked={th.verified}
                 onChange={(e) => setTh({ verified: e.target.checked })}
-                className="h-4 w-4 accent-[#111315]"
+                className="h-4 w-4 accent-[#111315] dark:accent-[#F3F4F6]"
               />
             </label>
             {renderAvatarControls(
@@ -897,17 +901,17 @@ export const StudioView: React.FC<StudioViewProps> = ({
               () => setTh({ avatarUrl: '' }),
             )}
             <label className="block space-y-1">
-              <span className="text-xs font-medium text-[#374151]">Thread Content</span>
+              <span className="text-xs font-medium text-[#374151] dark:text-[#D1D5DB]">Thread Content</span>
               <textarea rows={4} value={th.body} onChange={(e) => setTh({ body: e.target.value })} className={areaCls} />
             </label>
             {renderAttachmentControls()}
-            <div className="grid grid-cols-2 gap-2.5 border-t border-[#EFEFF2] pt-3">
+            <div className="grid grid-cols-2 gap-2.5 border-t border-[#EFEFF2] pt-3 dark:border-[#22262E]">
               <label className="block space-y-1">
-                <span className="text-xs font-medium text-[#374151]">Replies</span>
+                <span className="text-xs font-medium text-[#374151] dark:text-[#D1D5DB]">Replies</span>
                 <input type="text" value={th.replies} onChange={(e) => setTh({ replies: e.target.value })} className={inputCls} />
               </label>
               <label className="block space-y-1">
-                <span className="text-xs font-medium text-[#374151]">Likes</span>
+                <span className="text-xs font-medium text-[#374151] dark:text-[#D1D5DB]">Likes</span>
                 <input type="text" value={th.likes} onChange={(e) => setTh({ likes: e.target.value })} className={inputCls} />
               </label>
             </div>
@@ -921,10 +925,10 @@ export const StudioView: React.FC<StudioViewProps> = ({
             {draft.email.messages.map((msg, idx) => (
               <div
                 key={msg.id}
-                className="space-y-3 rounded-xl border border-[#E6E8EB] bg-[#FAFAFA] p-3.5"
+                className="space-y-3 rounded-xl border border-[#E6E8EB] bg-[#FAFAFA] p-3.5 dark:border-[#242830] dark:bg-[#101216]"
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold text-[#111315]">
+                  <span className="text-xs font-semibold text-[#111315] dark:text-[#F3F4F6]">
                     Message {idx + 1}
                   </span>
                   {draft.email.messages.length > 1 && (
@@ -938,7 +942,7 @@ export const StudioView: React.FC<StudioViewProps> = ({
                           },
                         }))
                       }
-                      className="text-xs font-medium text-[#B91C1C] hover:underline"
+                      className="text-xs font-medium text-[#B91C1C] hover:underline dark:text-[#F87171]"
                     >
                       Remove
                     </button>
@@ -1010,7 +1014,9 @@ export const StudioView: React.FC<StudioViewProps> = ({
                         }))
                       }
                       className={`h-6 w-6 rounded-full border-2 ${
-                        msg.avatarColor === c ? 'border-[#111315]' : 'border-transparent'
+                        msg.avatarColor === c
+                          ? 'border-[#111315] dark:border-[#F3F4F6]'
+                          : 'border-transparent'
                       }`}
                       style={{ backgroundColor: c }}
                       aria-label={`Set message ${idx + 1} avatar color`}
@@ -1055,7 +1061,7 @@ export const StudioView: React.FC<StudioViewProps> = ({
                   },
                 }))
               }
-              className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-[#DCDFE4] bg-white py-2.5 text-xs font-medium text-[#111315] hover:bg-[#F4F5F7] min-h-[42px]"
+              className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-[#DCDFE4] bg-white py-2.5 text-xs font-medium text-[#111315] hover:bg-[#F4F5F7] dark:border-[#2A2F38] dark:bg-[#1A1D24] dark:text-[#F3F4F6] dark:hover:bg-[#232832] min-h-[42px]"
             >
               <Plus className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Add Reply Message</span>
@@ -1072,16 +1078,16 @@ export const StudioView: React.FC<StudioViewProps> = ({
           <div className="space-y-4">
             <div className="grid grid-cols-2 gap-2.5">
               <label className="block space-y-1">
-                <span className="text-xs font-medium text-[#374151]">Display Name</span>
+                <span className="text-xs font-medium text-[#374151] dark:text-[#D1D5DB]">Display Name</span>
                 <input type="text" value={bs.name} onChange={(e) => setBs({ name: e.target.value })} className={inputCls} />
               </label>
               <label className="block space-y-1">
-                <span className="text-xs font-medium text-[#374151]">Handle</span>
+                <span className="text-xs font-medium text-[#374151] dark:text-[#D1D5DB]">Handle</span>
                 <input type="text" value={bs.handle} onChange={(e) => setBs({ handle: e.target.value })} className={inputCls} />
               </label>
             </div>
             <label className="block space-y-1">
-              <span className="text-xs font-medium text-[#374151]">Timestamp</span>
+              <span className="text-xs font-medium text-[#374151] dark:text-[#D1D5DB]">Timestamp</span>
               <input type="text" value={bs.timestamp} onChange={(e) => setBs({ timestamp: e.target.value })} className={inputCls} />
             </label>
             {renderAvatarControls(
@@ -1091,35 +1097,35 @@ export const StudioView: React.FC<StudioViewProps> = ({
               () => setBs({ avatarUrl: '' }),
             )}
             <label className="block space-y-1">
-              <span className="text-xs font-medium text-[#374151]">Post Text</span>
+              <span className="text-xs font-medium text-[#374151] dark:text-[#D1D5DB]">Post Text</span>
               <textarea rows={4} value={bs.body} onChange={(e) => setBs({ body: e.target.value })} className={areaCls} />
             </label>
             {renderAttachmentControls()}
-            <label className="flex cursor-pointer items-center justify-between border-t border-[#EFEFF2] pt-3 text-xs font-medium text-[#374151]">
+            <label className="flex cursor-pointer items-center justify-between border-t border-[#EFEFF2] pt-3 text-xs font-medium text-[#374151] dark:border-[#22262E] dark:text-[#D1D5DB]">
               <span>Show Metrics</span>
               <input
                 type="checkbox"
                 checked={bs.showMetrics}
                 onChange={(e) => setBs({ showMetrics: e.target.checked })}
-                className="h-4 w-4 accent-[#111315]"
+                className="h-4 w-4 accent-[#111315] dark:accent-[#F3F4F6]"
               />
             </label>
             {bs.showMetrics && (
               <div className="grid grid-cols-2 gap-2.5">
                 <label className="block space-y-1">
-                  <span className="text-xs font-medium text-[#374151]">Reposts</span>
+                  <span className="text-xs font-medium text-[#374151] dark:text-[#D1D5DB]">Reposts</span>
                   <input type="text" value={bs.reposts} onChange={(e) => setBs({ reposts: e.target.value })} className={inputCls} />
                 </label>
                 <label className="block space-y-1">
-                  <span className="text-xs font-medium text-[#374151]">Quotes</span>
+                  <span className="text-xs font-medium text-[#374151] dark:text-[#D1D5DB]">Quotes</span>
                   <input type="text" value={bs.quotes} onChange={(e) => setBs({ quotes: e.target.value })} className={inputCls} />
                 </label>
                 <label className="block space-y-1">
-                  <span className="text-xs font-medium text-[#374151]">Likes</span>
+                  <span className="text-xs font-medium text-[#374151] dark:text-[#D1D5DB]">Likes</span>
                   <input type="text" value={bs.likes} onChange={(e) => setBs({ likes: e.target.value })} className={inputCls} />
                 </label>
                 <label className="block space-y-1">
-                  <span className="text-xs font-medium text-[#374151]">Replies</span>
+                  <span className="text-xs font-medium text-[#374151] dark:text-[#D1D5DB]">Replies</span>
                   <input type="text" value={bs.replies} onChange={(e) => setBs({ replies: e.target.value })} className={inputCls} />
                 </label>
               </div>
@@ -1146,20 +1152,20 @@ export const StudioView: React.FC<StudioViewProps> = ({
       />
 
       {/* Left / Main Canvas Stage */}
-      <section className="flex min-w-0 flex-1 flex-col bg-[#F3F4F6] lg:min-h-[calc(100vh-64px)]">
+      <section className="flex min-w-0 flex-1 flex-col bg-[#F3F4F6] dark:bg-[#0F1115] lg:min-h-[calc(100vh-64px)]">
         {/* Stage Header Bar */}
-        <div className="flex items-center justify-between gap-2 border-b border-[#E6E8EB] bg-[#FAFAFA] px-3 py-2.5 sm:gap-4 sm:px-6 sm:py-3">
+        <div className="flex items-center justify-between gap-2 border-b border-[#E6E8EB] bg-[#FAFAFA] px-3 py-2.5 dark:border-[#1E222A] dark:bg-[#121418] sm:gap-4 sm:px-6 sm:py-3">
           <button
             type="button"
             onClick={onBack}
-            className="inline-flex items-center gap-1.5 rounded-lg px-2 py-2 text-sm font-medium text-[#5F6670] transition-colors hover:bg-[#EFEFF2] hover:text-[#111315] whitespace-nowrap shrink-0 min-h-[40px] sm:gap-2 sm:px-2.5"
+            className="inline-flex items-center gap-1.5 rounded-lg px-2 py-2 text-sm font-medium text-[#5F6670] transition-colors hover:bg-[#EFEFF2] hover:text-[#111315] dark:text-[#9CA3AF] dark:hover:bg-[#1E222A] dark:hover:text-[#F3F4F6] whitespace-nowrap shrink-0 min-h-[40px] sm:gap-2 sm:px-2.5"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             <span>Back</span>
           </button>
 
-          <div className="flex min-w-0 items-center gap-1.5 text-xs text-[#5F6670] sm:gap-2">
-            <span className="truncate font-medium text-[#111315]">{platformMeta.label}</span>
+          <div className="flex min-w-0 items-center gap-1.5 text-xs text-[#5F6670] dark:text-[#9CA3AF] sm:gap-2">
+            <span className="truncate font-medium text-[#111315] dark:text-[#F3F4F6]">{platformMeta.label}</span>
             <span aria-hidden="true" className="shrink-0">
               ·
             </span>
@@ -1177,7 +1183,7 @@ export const StudioView: React.FC<StudioViewProps> = ({
           <button
             type="button"
             onClick={handleSave}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[#DCDFE4] bg-white px-3 py-2 text-xs font-medium text-[#111315] transition-colors hover:bg-[#F4F5F7] whitespace-nowrap shrink-0 min-h-[40px] sm:px-3.5"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#DCDFE4] bg-white px-3 py-2 text-xs font-medium text-[#111315] transition-colors hover:bg-[#F4F5F7] dark:border-[#2A2F38] dark:bg-[#1A1D24] dark:text-[#F3F4F6] dark:hover:bg-[#232832] whitespace-nowrap shrink-0 min-h-[40px] sm:px-3.5"
           >
             {savedNotice ? (
               <>
@@ -1195,7 +1201,7 @@ export const StudioView: React.FC<StudioViewProps> = ({
         </div>
 
         {/* Platform Screen Switcher */}
-        <div className="border-b border-[#E6E8EB] bg-white px-3 py-2.5 sm:px-6">
+        <div className="border-b border-[#E6E8EB] bg-white px-3 py-2.5 dark:border-[#1E222A] dark:bg-[#14161A] sm:px-6">
           <div
             role="tablist"
             aria-label="Choose social platform window"
@@ -1217,8 +1223,8 @@ export const StudioView: React.FC<StudioViewProps> = ({
                   }
                   className={`rounded-lg px-3 py-2 text-xs font-medium transition-colors duration-150 whitespace-nowrap shrink-0 min-h-[38px] sm:px-3.5 ${
                     active
-                      ? 'bg-[#111315] text-white'
-                      : 'text-[#5F6670] hover:bg-[#F3F4F6] hover:text-[#111315]'
+                      ? 'bg-[#111315] text-white dark:bg-[#F3F4F6] dark:text-[#0C0D10]'
+                      : 'text-[#5F6670] hover:bg-[#F3F4F6] hover:text-[#111315] dark:text-[#9CA3AF] dark:hover:bg-[#1E222A] dark:hover:text-[#F3F4F6]'
                   }`}
                 >
                   {p.shortLabel}
@@ -1239,7 +1245,7 @@ export const StudioView: React.FC<StudioViewProps> = ({
                   : 'max-w-[480px]'
             }`}
           >
-            <div className="overflow-hidden rounded-xl border border-[#DCE0E6] shadow-sm">
+            <div className="overflow-hidden rounded-xl border border-[#DCE0E6] shadow-sm dark:border-[#2A2F38]">
               <PlatformCardPreview
                 draft={draft}
                 exportRef={exportRef}
@@ -1258,7 +1264,7 @@ export const StudioView: React.FC<StudioViewProps> = ({
               />
             </div>
 
-            <div className="mt-3 flex items-center justify-between gap-4 text-xs text-[#6B7280]">
+            <div className="mt-3 flex items-center justify-between gap-4 text-xs text-[#6B7280] dark:text-[#9CA3AF]">
               {activeMediaUrl ? (
                 <>
                   <span>
@@ -1270,7 +1276,7 @@ export const StudioView: React.FC<StudioViewProps> = ({
                     type="button"
                     onClick={handleRunSmartCrop}
                     disabled={analyzingCrop}
-                    className="inline-flex items-center gap-1.5 font-medium text-[#111315] hover:underline whitespace-nowrap shrink-0"
+                    className="inline-flex items-center gap-1.5 font-medium text-[#111315] hover:underline dark:text-[#F3F4F6] whitespace-nowrap shrink-0"
                   >
                     {analyzingCrop ? (
                       <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
@@ -1292,7 +1298,7 @@ export const StudioView: React.FC<StudioViewProps> = ({
             <div
               role="status"
               aria-live="polite"
-              className="mt-5 rounded-lg bg-[#111315] px-4 py-2 text-xs font-medium text-white shadow-md"
+              className="mt-5 rounded-lg bg-[#111315] px-4 py-2 text-xs font-medium text-white shadow-md dark:bg-[#F3F4F6] dark:text-[#0C0D10]"
             >
               {feedback}
             </div>
@@ -1301,13 +1307,13 @@ export const StudioView: React.FC<StudioViewProps> = ({
       </section>
 
       {/* Right Control Inspector */}
-      <aside className="flex w-full flex-col border-t border-[#E6E8EB] bg-white lg:sticky lg:top-16 lg:h-[calc(100vh-64px)] lg:w-[404px] lg:shrink-0 lg:border-t-0 lg:border-l">
+      <aside className="flex w-full flex-col border-t border-[#E6E8EB] bg-white dark:border-[#1E222A] dark:bg-[#14161A] lg:sticky lg:top-16 lg:h-[calc(100vh-64px)] lg:w-[404px] lg:shrink-0 lg:border-t-0 lg:border-l">
         {/* Segmented Tabs */}
-        <div className="shrink-0 border-b border-[#E6E8EB] p-3">
+        <div className="shrink-0 border-b border-[#E6E8EB] p-3 dark:border-[#1E222A]">
           <div
             role="tablist"
             aria-label="Inspector sections"
-            className="grid grid-cols-4 gap-1 rounded-xl bg-[#F3F4F6] p-1"
+            className="grid grid-cols-4 gap-1 rounded-xl bg-[#F3F4F6] p-1 dark:bg-[#1B1E24]"
           >
             {(
               [
@@ -1325,8 +1331,8 @@ export const StudioView: React.FC<StudioViewProps> = ({
                 onClick={() => setActiveTab(id)}
                 className={`flex items-center justify-center gap-1.5 rounded-lg px-2 py-2 text-xs font-medium transition-colors duration-150 whitespace-nowrap shrink-0 min-h-[40px] ${
                   activeTab === id
-                    ? 'bg-white text-[#111315] shadow-xs'
-                    : 'text-[#5F6670] hover:text-[#111315]'
+                    ? 'bg-white text-[#111315] shadow-xs dark:bg-[#232730] dark:text-[#F3F4F6]'
+                    : 'text-[#5F6670] hover:text-[#111315] dark:text-[#9CA3AF] dark:hover:text-[#F3F4F6]'
                 }`}
               >
                 <Icon className="h-3.5 w-3.5" aria-hidden="true" />
@@ -1341,8 +1347,8 @@ export const StudioView: React.FC<StudioViewProps> = ({
           {activeTab === 'content' && (
             <div className="space-y-5">
               {/* Quick Live URL Import */}
-              <form onSubmit={handleUrlSubmit} className="space-y-2 border-b border-[#EFEFF2] pb-4">
-                <label className="block text-xs font-semibold text-[#111315]">
+              <form onSubmit={handleUrlSubmit} className="space-y-2 border-b border-[#EFEFF2] pb-4 dark:border-[#22262E]">
+                <label className="block text-xs font-semibold text-[#111315] dark:text-[#F3F4F6]">
                   Fetch Live Post URL
                 </label>
                 <div className="flex gap-2">
@@ -1352,12 +1358,12 @@ export const StudioView: React.FC<StudioViewProps> = ({
                     value={urlInput}
                     onChange={(e) => setUrlInput(e.target.value)}
                     placeholder="x.com, reddit.com, bsky.app, linkedin..."
-                    className="min-w-0 flex-1 rounded-xl border border-[#E2E5EA] px-3 py-2 text-xs text-[#111315] placeholder:text-[#8B929E] focus:border-[#111315] focus:outline-none min-h-[40px]"
+                    className="min-w-0 flex-1 rounded-xl border border-[#E2E5EA] bg-white px-3 py-2 text-xs text-[#111315] placeholder:text-[#8B929E] focus:border-[#111315] focus:outline-none dark:border-[#2A2F38] dark:bg-[#1A1D24] dark:text-[#F3F4F6] dark:placeholder:text-[#6B7280] dark:focus:border-[#9CA3AF] min-h-[40px]"
                   />
                   <button
                     type="submit"
                     disabled={isFetchingUrl || !urlInput.trim()}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#111315] px-3.5 py-2 text-xs font-medium text-white transition-colors hover:bg-[#272B30] disabled:opacity-40 whitespace-nowrap shrink-0 min-h-[40px]"
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#111315] px-3.5 py-2 text-xs font-medium text-white transition-colors hover:bg-[#272B30] disabled:opacity-40 dark:bg-[#F3F4F6] dark:text-[#0C0D10] dark:hover:bg-white whitespace-nowrap shrink-0 min-h-[40px]"
                   >
                     {isFetchingUrl ? (
                       <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
@@ -1367,7 +1373,7 @@ export const StudioView: React.FC<StudioViewProps> = ({
                     <span>Fetch</span>
                   </button>
                 </div>
-                {urlError && <p className="text-xs text-[#B91C1C]">{urlError}</p>}
+                {urlError && <p className="text-xs text-[#B91C1C] dark:text-[#F87171]">{urlError}</p>}
               </form>
 
               {renderPlatformContentEditor()}
@@ -1378,7 +1384,7 @@ export const StudioView: React.FC<StudioViewProps> = ({
             <div className="space-y-6">
               {/* Platform Window Theme */}
               <div>
-                <h3 className="text-xs font-semibold text-[#111315]">Platform Screen Theme</h3>
+                <h3 className="text-xs font-semibold text-[#111315] dark:text-[#F3F4F6]">Platform Screen Theme</h3>
                 <div className="mt-2.5 grid grid-cols-2 gap-2">
                   {(['light', 'dark'] as const).map((mode) => (
                     <button
@@ -1392,8 +1398,8 @@ export const StudioView: React.FC<StudioViewProps> = ({
                       }
                       className={`rounded-xl border px-3 py-2.5 text-xs font-medium transition-colors duration-150 min-h-[42px] ${
                         draft.style.cardTheme === mode
-                          ? 'border-[#111315] bg-[#111315] text-white'
-                          : 'border-[#E6E8EB] bg-white text-[#111315] hover:border-[#C5CBD3]'
+                          ? 'border-[#111315] bg-[#111315] text-white dark:border-[#F3F4F6] dark:bg-[#F3F4F6] dark:text-[#0C0D10]'
+                          : 'border-[#E6E8EB] bg-white text-[#111315] hover:border-[#C5CBD3] dark:border-[#2A2F38] dark:bg-[#1A1D24] dark:text-[#F3F4F6] dark:hover:border-[#3E4554]'
                       }`}
                     >
                       {mode === 'light' ? 'Light Mode' : 'Dark Mode'}
@@ -1403,10 +1409,10 @@ export const StudioView: React.FC<StudioViewProps> = ({
               </div>
 
               {/* Outer Canvas Backdrop */}
-              <div>
+              <div className="space-y-3">
                 <div className="flex items-center justify-between">
-                  <h3 className="text-xs font-semibold text-[#111315]">Outer Frame Background</h3>
-                  <label className="inline-flex cursor-pointer items-center gap-1.5 text-[11px] font-medium text-[#5F6670]">
+                  <h3 className="text-xs font-semibold text-[#111315] dark:text-[#F3F4F6]">Outer Frame Background</h3>
+                  <label className="inline-flex cursor-pointer items-center gap-1.5 text-[11px] font-medium text-[#5F6670] dark:text-[#9CA3AF]">
                     <input
                       type="color"
                       value={
@@ -1425,41 +1431,83 @@ export const StudioView: React.FC<StudioViewProps> = ({
                     <span>Custom</span>
                   </label>
                 </div>
-                <div className="mt-2.5 grid grid-cols-4 gap-2">
-                  {CANVAS_BACKDROPS.map((bg) => {
-                    const selected = draft.style.background === bg.value;
-                    return (
-                      <button
-                        key={bg.id}
-                        type="button"
-                        onClick={() =>
-                          onChangeDraft((prev) => ({
-                            ...prev,
-                            style: { ...prev.style, background: bg.value },
-                          }))
-                        }
-                        className={`flex flex-col items-center gap-1.5 rounded-xl border p-1.5 transition-colors duration-150 ${
-                          selected
-                            ? 'border-[#111315] bg-[#F5F6F8]'
-                            : 'border-[#E6E8EB] hover:border-[#C5CBD3]'
-                        }`}
-                      >
-                        <span
-                          className="block h-8 w-full rounded-lg border border-black/10"
-                          style={{ background: bg.value }}
-                        />
-                        <span className="w-full truncate text-center text-[10px] font-medium text-[#5F6670]">
-                          {bg.label}
-                        </span>
-                      </button>
-                    );
-                  })}
+
+                <div>
+                  <span className="block text-[11px] font-medium text-[#6B7280] dark:text-[#9CA3AF]">
+                    Solids
+                  </span>
+                  <div className="mt-1.5 grid grid-cols-4 gap-2">
+                    {CANVAS_BACKDROPS.filter((bg) => bg.kind === 'solid').map((bg) => {
+                      const selected = draft.style.background === bg.value;
+                      return (
+                        <button
+                          key={bg.id}
+                          type="button"
+                          onClick={() =>
+                            onChangeDraft((prev) => ({
+                              ...prev,
+                              style: { ...prev.style, background: bg.value },
+                            }))
+                          }
+                          className={`flex flex-col items-center gap-1.5 rounded-xl border p-1.5 transition-colors duration-150 ${
+                            selected
+                              ? 'border-[#111315] bg-[#F5F6F8] dark:border-[#F3F4F6] dark:bg-[#232730]'
+                              : 'border-[#E6E8EB] hover:border-[#C5CBD3] dark:border-[#2A2F38] dark:hover:border-[#3E4554]'
+                          }`}
+                        >
+                          <span
+                            className="block h-8 w-full rounded-lg border border-black/10 dark:border-white/10"
+                            style={{ background: bg.value }}
+                          />
+                          <span className="w-full truncate text-center text-[10px] font-medium text-[#5F6670] dark:text-[#9CA3AF]">
+                            {bg.label}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div>
+                  <span className="block text-[11px] font-medium text-[#6B7280] dark:text-[#9CA3AF]">
+                    Gradients
+                  </span>
+                  <div className="mt-1.5 grid grid-cols-4 gap-2">
+                    {CANVAS_BACKDROPS.filter((bg) => bg.kind === 'gradient').map((bg) => {
+                      const selected = draft.style.background === bg.value;
+                      return (
+                        <button
+                          key={bg.id}
+                          type="button"
+                          onClick={() =>
+                            onChangeDraft((prev) => ({
+                              ...prev,
+                              style: { ...prev.style, background: bg.value },
+                            }))
+                          }
+                          className={`flex flex-col items-center gap-1.5 rounded-xl border p-1.5 transition-colors duration-150 ${
+                            selected
+                              ? 'border-[#111315] bg-[#F5F6F8] dark:border-[#F3F4F6] dark:bg-[#232730]'
+                              : 'border-[#E6E8EB] hover:border-[#C5CBD3] dark:border-[#2A2F38] dark:hover:border-[#3E4554]'
+                          }`}
+                        >
+                          <span
+                            className="block h-8 w-full rounded-lg border border-black/10 dark:border-white/10"
+                            style={{ background: bg.value }}
+                          />
+                          <span className="w-full truncate text-center text-[10px] font-medium text-[#5F6670] dark:text-[#9CA3AF]">
+                            {bg.label}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
               </div>
 
               {/* Typography */}
               <div>
-                <h3 className="text-xs font-semibold text-[#111315]">Typography</h3>
+                <h3 className="text-xs font-semibold text-[#111315] dark:text-[#F3F4F6]">Typography</h3>
                 <div className="mt-2.5 grid grid-cols-2 gap-2">
                   {FONT_STYLES.map((f) => (
                     <button
@@ -1473,8 +1521,8 @@ export const StudioView: React.FC<StudioViewProps> = ({
                       }
                       className={`rounded-xl border px-3 py-2.5 text-left text-xs font-medium transition-colors duration-150 min-h-[42px] ${
                         draft.style.fontStyle === f.id
-                          ? 'border-[#111315] bg-[#F5F6F8] text-[#111315]'
-                          : 'border-[#E6E8EB] bg-white text-[#5F6670] hover:border-[#C5CBD3]'
+                          ? 'border-[#111315] bg-[#F5F6F8] text-[#111315] dark:border-[#F3F4F6] dark:bg-[#232730] dark:text-[#F3F4F6]'
+                          : 'border-[#E6E8EB] bg-white text-[#5F6670] hover:border-[#C5CBD3] dark:border-[#2A2F38] dark:bg-[#1A1D24] dark:text-[#9CA3AF] dark:hover:border-[#3E4554]'
                       }`}
                       style={{ fontFamily: f.family }}
                     >
@@ -1485,11 +1533,11 @@ export const StudioView: React.FC<StudioViewProps> = ({
               </div>
 
               {/* Geometry Sliders */}
-              <div className="space-y-4 border-t border-[#EFEFF2] pt-4">
+              <div className="space-y-4 border-t border-[#EFEFF2] pt-4 dark:border-[#22262E]">
                 <label className="block space-y-1.5">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="font-medium text-[#374151]">Card Corner Radius</span>
-                    <span className="font-mono tabular-nums text-[#6B7280]">
+                    <span className="font-medium text-[#374151] dark:text-[#D1D5DB]">Card Corner Radius</span>
+                    <span className="font-mono tabular-nums text-[#6B7280] dark:text-[#9CA3AF]">
                       {draft.style.cornerRadius}px
                     </span>
                   </div>
@@ -1514,8 +1562,8 @@ export const StudioView: React.FC<StudioViewProps> = ({
 
                 <label className="block space-y-1.5">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="font-medium text-[#374151]">Outer Frame Padding</span>
-                    <span className="font-mono tabular-nums text-[#6B7280]">
+                    <span className="font-medium text-[#374151] dark:text-[#D1D5DB]">Outer Frame Padding</span>
+                    <span className="font-mono tabular-nums text-[#6B7280] dark:text-[#9CA3AF]">
                       {draft.style.padding}px
                     </span>
                   </div>
@@ -1538,7 +1586,7 @@ export const StudioView: React.FC<StudioViewProps> = ({
                   />
                 </label>
 
-                <label className="flex cursor-pointer items-center justify-between pt-1 text-xs font-medium text-[#374151]">
+                <label className="flex cursor-pointer items-center justify-between pt-1 text-xs font-medium text-[#374151] dark:text-[#D1D5DB]">
                   <span>Soft Window Shadow</span>
                   <input
                     type="checkbox"
@@ -1549,7 +1597,7 @@ export const StudioView: React.FC<StudioViewProps> = ({
                         style: { ...prev.style, shadow: e.target.checked },
                       }))
                     }
-                    className="h-4 w-4 accent-[#111315]"
+                    className="h-4 w-4 accent-[#111315] dark:accent-[#F3F4F6]"
                   />
                 </label>
               </div>
@@ -1559,8 +1607,8 @@ export const StudioView: React.FC<StudioViewProps> = ({
           {activeTab === 'crop' && (
             <div className="space-y-5">
               <div>
-                <h2 className="text-sm font-semibold text-[#111315]">Media & Smart Crop</h2>
-                <p className="mt-1 text-xs text-[#6B7280]">
+                <h2 className="text-sm font-semibold text-[#111315] dark:text-[#F3F4F6]">Media & Smart Crop</h2>
+                <p className="mt-1 text-xs text-[#6B7280] dark:text-[#9CA3AF]">
                   Automatically centers the visual focal subject inside attached post media.
                 </p>
               </div>
@@ -1571,7 +1619,7 @@ export const StudioView: React.FC<StudioViewProps> = ({
                     <button
                       type="button"
                       onClick={() => mediaInputRef.current?.click()}
-                      className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl border border-[#DCDFE4] bg-white px-3.5 py-2.5 text-xs font-medium text-[#111315] hover:bg-[#F4F5F7] min-h-[44px]"
+                      className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl border border-[#DCDFE4] bg-white px-3.5 py-2.5 text-xs font-medium text-[#111315] hover:bg-[#F4F5F7] dark:border-[#2A2F38] dark:bg-[#1A1D24] dark:text-[#F3F4F6] dark:hover:bg-[#232832] min-h-[44px]"
                     >
                       <ImagePlus className="h-4 w-4" aria-hidden="true" />
                       <span>{activeMediaUrl ? 'Replace Image' : 'Attach Image'}</span>
@@ -1580,7 +1628,7 @@ export const StudioView: React.FC<StudioViewProps> = ({
                       <button
                         type="button"
                         onClick={() => onChangeDraft((prev) => setActiveMediaUrl(prev, ''))}
-                        className="inline-flex items-center justify-center rounded-xl border border-[#E6E8EB] px-3 text-[#5F6670] hover:bg-[#FEF2F2] hover:text-[#B91C1C] min-h-[44px]"
+                        className="inline-flex items-center justify-center rounded-xl border border-[#E6E8EB] px-3 text-[#5F6670] hover:bg-[#FEF2F2] hover:text-[#B91C1C] dark:border-[#2A2F38] dark:text-[#9CA3AF] dark:hover:bg-[#2D1619] dark:hover:text-[#F87171] min-h-[44px]"
                         aria-label="Remove image"
                       >
                         <Trash2 className="h-4 w-4" />
@@ -1594,7 +1642,7 @@ export const StudioView: React.FC<StudioViewProps> = ({
                         type="button"
                         onClick={handleRunSmartCrop}
                         disabled={analyzingCrop}
-                        className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#111315] px-4 py-2.5 text-xs font-medium text-white hover:bg-[#272B30] min-h-[44px]"
+                        className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#111315] px-4 py-2.5 text-xs font-medium text-white hover:bg-[#272B30] dark:bg-[#F3F4F6] dark:text-[#0C0D10] dark:hover:bg-white min-h-[44px]"
                       >
                         {analyzingCrop ? (
                           <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
@@ -1605,7 +1653,7 @@ export const StudioView: React.FC<StudioViewProps> = ({
                       </button>
 
                       <div>
-                        <h3 className="text-xs font-semibold text-[#111315]">Crop Mode</h3>
+                        <h3 className="text-xs font-semibold text-[#111315] dark:text-[#F3F4F6]">Crop Mode</h3>
                         <div className="mt-2 grid grid-cols-4 gap-1.5">
                           {(
                             [
@@ -1626,8 +1674,8 @@ export const StudioView: React.FC<StudioViewProps> = ({
                               }
                               className={`rounded-lg border px-2 py-2 text-xs font-medium transition-colors min-h-[40px] ${
                                 draft.crop.mode === m.id
-                                  ? 'border-[#111315] bg-[#111315] text-white'
-                                  : 'border-[#E6E8EB] text-[#5F6670] hover:text-[#111315]'
+                                  ? 'border-[#111315] bg-[#111315] text-white dark:border-[#F3F4F6] dark:bg-[#F3F4F6] dark:text-[#0C0D10]'
+                                  : 'border-[#E6E8EB] text-[#5F6670] hover:text-[#111315] dark:border-[#2A2F38] dark:bg-[#1A1D24] dark:text-[#9CA3AF] dark:hover:text-[#F3F4F6]'
                               }`}
                             >
                               {m.label}
@@ -1637,11 +1685,11 @@ export const StudioView: React.FC<StudioViewProps> = ({
                       </div>
 
                       {draft.crop.mode !== 'contain' && (
-                        <div className="space-y-4 border-t border-[#EFEFF2] pt-4">
+                        <div className="space-y-4 border-t border-[#EFEFF2] pt-4 dark:border-[#22262E]">
                           <label className="block space-y-1.5">
                             <div className="flex items-center justify-between text-xs">
-                              <span className="font-medium text-[#374151]">Zoom</span>
-                              <span className="font-mono tabular-nums text-[#6B7280]">
+                              <span className="font-medium text-[#374151] dark:text-[#D1D5DB]">Zoom</span>
+                              <span className="font-mono tabular-nums text-[#6B7280] dark:text-[#9CA3AF]">
                                 {draft.crop.zoom.toFixed(2)}×
                               </span>
                             </div>
@@ -1666,8 +1714,8 @@ export const StudioView: React.FC<StudioViewProps> = ({
 
                           <label className="block space-y-1.5">
                             <div className="flex items-center justify-between text-xs">
-                              <span className="font-medium text-[#374151]">Horizontal Focus</span>
-                              <span className="font-mono tabular-nums text-[#6B7280]">
+                              <span className="font-medium text-[#374151] dark:text-[#D1D5DB]">Horizontal Focus</span>
+                              <span className="font-mono tabular-nums text-[#6B7280] dark:text-[#9CA3AF]">
                                 {Math.round(draft.crop.focalX * 100)}%
                               </span>
                             </div>
@@ -1693,8 +1741,8 @@ export const StudioView: React.FC<StudioViewProps> = ({
 
                           <label className="block space-y-1.5">
                             <div className="flex items-center justify-between text-xs">
-                              <span className="font-medium text-[#374151]">Vertical Focus</span>
-                              <span className="font-mono tabular-nums text-[#6B7280]">
+                              <span className="font-medium text-[#374151] dark:text-[#D1D5DB]">Vertical Focus</span>
+                              <span className="font-mono tabular-nums text-[#6B7280] dark:text-[#9CA3AF]">
                                 {Math.round(draft.crop.focalY * 100)}%
                               </span>
                             </div>
@@ -1726,7 +1774,7 @@ export const StudioView: React.FC<StudioViewProps> = ({
                                 crop: { mode: 'smart', focalX: 0.5, focalY: 0.5, zoom: 1 },
                               }))
                             }
-                            className="inline-flex items-center gap-1.5 text-xs font-medium text-[#5F6670] hover:text-[#111315]"
+                            className="inline-flex items-center gap-1.5 text-xs font-medium text-[#5F6670] hover:text-[#111315] dark:text-[#9CA3AF] dark:hover:text-[#F3F4F6]"
                           >
                             <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                             <span>Reset crop</span>
@@ -1735,13 +1783,13 @@ export const StudioView: React.FC<StudioViewProps> = ({
                       )}
                     </>
                   ) : (
-                    <p className="rounded-xl border border-dashed border-[#DCDFE4] p-4 text-center text-xs text-[#6B7280]">
+                    <p className="rounded-xl border border-dashed border-[#DCDFE4] p-4 text-center text-xs text-[#6B7280] dark:border-[#2E3440] dark:text-[#9CA3AF]">
                       Attach an image or fetch a URL with media to enable automated smart cropping.
                     </p>
                   )}
                 </>
               ) : (
-                <p className="rounded-xl border border-dashed border-[#DCDFE4] p-4 text-center text-xs text-[#6B7280]">
+                <p className="rounded-xl border border-dashed border-[#DCDFE4] p-4 text-center text-xs text-[#6B7280] dark:border-[#2E3440] dark:text-[#9CA3AF]">
                   Email thread windows are text-focused. Switch to X, Reddit, Instagram, LinkedIn, Facebook, Threads, or Bluesky to attach media.
                 </p>
               )}
@@ -1751,8 +1799,8 @@ export const StudioView: React.FC<StudioViewProps> = ({
           {activeTab === 'size' && (
             <div className="space-y-6">
               <div>
-                <h2 className="text-sm font-semibold text-[#111315]">Canvas Aspect Ratio</h2>
-                <p className="mt-1 text-xs text-[#6B7280]">
+                <h2 className="text-sm font-semibold text-[#111315] dark:text-[#F3F4F6]">Canvas Aspect Ratio</h2>
+                <p className="mt-1 text-xs text-[#6B7280] dark:text-[#9CA3AF]">
                   Frame your cropped screen for any feed, story, or square destination.
                 </p>
                 <div className="mt-3 grid grid-cols-2 gap-2">
@@ -1770,14 +1818,16 @@ export const StudioView: React.FC<StudioViewProps> = ({
                         }
                         className={`flex flex-col items-start rounded-xl border p-3 text-left transition-colors duration-150 min-h-[60px] ${
                           active
-                            ? 'border-[#111315] bg-[#111315] text-white'
-                            : 'border-[#E6E8EB] bg-white text-[#111315] hover:border-[#C5CBD3]'
+                            ? 'border-[#111315] bg-[#111315] text-white dark:border-[#F3F4F6] dark:bg-[#F3F4F6] dark:text-[#0C0D10]'
+                            : 'border-[#E6E8EB] bg-white text-[#111315] hover:border-[#C5CBD3] dark:border-[#2A2F38] dark:bg-[#1A1D24] dark:text-[#F3F4F6] dark:hover:border-[#3E4554]'
                         }`}
                       >
                         <span className="text-xs font-semibold">{r.label}</span>
                         <span
                           className={`mt-1 font-mono tabular-nums text-[10px] ${
-                            active ? 'text-white/70' : 'text-[#8B929E]'
+                            active
+                              ? 'text-white/70 dark:text-[#0C0D10]/70'
+                              : 'text-[#8B929E] dark:text-[#7B8390]'
                           }`}
                         >
                           {r.hint}
@@ -1788,8 +1838,8 @@ export const StudioView: React.FC<StudioViewProps> = ({
                 </div>
               </div>
 
-              <div className="border-t border-[#EFEFF2] pt-4">
-                <h3 className="text-xs font-semibold text-[#111315]">Export Resolution</h3>
+              <div className="border-t border-[#EFEFF2] pt-4 dark:border-[#22262E]">
+                <h3 className="text-xs font-semibold text-[#111315] dark:text-[#F3F4F6]">Export Resolution</h3>
                 <div className="mt-2.5 grid grid-cols-2 gap-2">
                   {([2, 3] as const).map((scale) => (
                     <button
@@ -1803,15 +1853,15 @@ export const StudioView: React.FC<StudioViewProps> = ({
                       }
                       className={`rounded-xl border px-3 py-2.5 text-xs font-medium transition-colors duration-150 min-h-[42px] ${
                         draft.style.exportScale === scale
-                          ? 'border-[#111315] bg-[#111315] text-white'
-                          : 'border-[#E6E8EB] bg-white text-[#111315] hover:border-[#C5CBD3]'
+                          ? 'border-[#111315] bg-[#111315] text-white dark:border-[#F3F4F6] dark:bg-[#F3F4F6] dark:text-[#0C0D10]'
+                          : 'border-[#E6E8EB] bg-white text-[#111315] hover:border-[#C5CBD3] dark:border-[#2A2F38] dark:bg-[#1A1D24] dark:text-[#F3F4F6] dark:hover:border-[#3E4554]'
                       }`}
                     >
                       {scale === 2 ? '2× Standard' : '3× Crisp HD'}
                     </button>
                   ))}
                 </div>
-                <p className="mt-2 text-[11px] leading-relaxed text-[#8B929E]">
+                <p className="mt-2 text-[11px] leading-relaxed text-[#8B929E] dark:text-[#7B8390]">
                   3× exports razor-sharp retina PNGs ready for Instagram, X, LinkedIn, and Reddit.
                 </p>
               </div>
@@ -1820,13 +1870,13 @@ export const StudioView: React.FC<StudioViewProps> = ({
         </div>
 
         {/* Sticky Export Action Footer */}
-        <div className="fixed inset-x-0 bottom-0 z-30 shrink-0 border-t border-[#E6E8EB] bg-white/95 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-md lg:static lg:bg-white lg:p-4">
+        <div className="fixed inset-x-0 bottom-0 z-30 shrink-0 border-t border-[#E6E8EB] bg-white/95 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-md dark:border-[#1E222A] dark:bg-[#14161A]/95 lg:static lg:bg-white lg:p-4 lg:dark:bg-[#14161A]">
           <div className="mx-auto flex max-w-lg items-center gap-2 lg:max-w-none">
             <button
               type="button"
               disabled={exporting !== null}
               onClick={() => void handleExport('png')}
-              className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#111315] px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#272B30] disabled:opacity-50 whitespace-nowrap min-h-[44px]"
+              className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#111315] px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#272B30] disabled:opacity-50 dark:bg-[#F3F4F6] dark:text-[#0C0D10] dark:hover:bg-white whitespace-nowrap min-h-[44px]"
             >
               {exporting === 'png' ? (
                 <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
@@ -1840,7 +1890,7 @@ export const StudioView: React.FC<StudioViewProps> = ({
               type="button"
               disabled={exporting !== null}
               onClick={() => void handleExport('jpeg')}
-              className="inline-flex items-center justify-center rounded-xl border border-[#DCDFE4] bg-white px-3.5 py-2.5 text-xs font-medium text-[#111315] transition-colors hover:bg-[#F4F5F7] disabled:opacity-50 whitespace-nowrap shrink-0 min-h-[44px]"
+              className="inline-flex items-center justify-center rounded-xl border border-[#DCDFE4] bg-white px-3.5 py-2.5 text-xs font-medium text-[#111315] transition-colors hover:bg-[#F4F5F7] disabled:opacity-50 dark:border-[#2A2F38] dark:bg-[#1A1D24] dark:text-[#F3F4F6] dark:hover:bg-[#232832] whitespace-nowrap shrink-0 min-h-[44px]"
               title="Download high-quality JPEG"
             >
               {exporting === 'jpeg' ? (
@@ -1854,7 +1904,7 @@ export const StudioView: React.FC<StudioViewProps> = ({
               type="button"
               disabled={exporting !== null}
               onClick={() => void handleExport('copy')}
-              className="inline-flex items-center justify-center rounded-xl border border-[#DCDFE4] bg-white px-3 py-2.5 text-[#111315] transition-colors hover:bg-[#F4F5F7] disabled:opacity-50 shrink-0 min-h-[44px] min-w-[44px]"
+              className="inline-flex items-center justify-center rounded-xl border border-[#DCDFE4] bg-white px-3 py-2.5 text-[#111315] transition-colors hover:bg-[#F4F5F7] disabled:opacity-50 dark:border-[#2A2F38] dark:bg-[#1A1D24] dark:text-[#F3F4F6] dark:hover:bg-[#232832] shrink-0 min-h-[44px] min-w-[44px]"
               aria-label="Copy image to clipboard"
               title="Copy image to clipboard"
             >
@@ -1869,7 +1919,7 @@ export const StudioView: React.FC<StudioViewProps> = ({
               type="button"
               disabled={exporting !== null}
               onClick={() => void handleExport('share')}
-              className="inline-flex items-center justify-center rounded-xl border border-[#DCDFE4] bg-white px-3 py-2.5 text-[#111315] transition-colors hover:bg-[#F4F5F7] disabled:opacity-50 shrink-0 min-h-[44px] min-w-[44px]"
+              className="inline-flex items-center justify-center rounded-xl border border-[#DCDFE4] bg-white px-3 py-2.5 text-[#111315] transition-colors hover:bg-[#F4F5F7] disabled:opacity-50 dark:border-[#2A2F38] dark:bg-[#1A1D24] dark:text-[#F3F4F6] dark:hover:bg-[#232832] shrink-0 min-h-[44px] min-w-[44px]"
               aria-label="Share framed post"
               title="Share framed post"
             >

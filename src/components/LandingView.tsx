@@ -5,6 +5,7 @@ import type { SlateDraft } from '../types';
 import { CrossCarousel } from './CrossCarousel';
 
 interface LandingViewProps {
+  isDark: boolean;
   onSubmitUrl: (url: string) => Promise<void>;
   onUploadMedia: (file: File) => void;
   onSubmitText: (text: string, author: string) => void;
@@ -41,6 +42,7 @@ function getDraftSummary(draft: SlateDraft): string {
 }
 
 export const LandingView: React.FC<LandingViewProps> = ({
+  isDark,
   onSubmitUrl,
   onUploadMedia,
   onSubmitText,
@@ -99,12 +101,12 @@ export const LandingView: React.FC<LandingViewProps> = ({
       <section className="mx-auto w-full max-w-2xl px-4 pt-10 pb-6 sm:px-6 sm:pt-16 sm:pb-10">
         <div className="text-center">
           <h1
-            className="mx-auto max-w-xl text-3xl font-semibold tracking-tight text-[#111315] sm:text-5xl sm:leading-[1.08]"
+            className="mx-auto max-w-xl text-3xl font-semibold tracking-tight text-[#111315] dark:text-[#F3F4F6] sm:text-5xl sm:leading-[1.08]"
             style={{ textWrap: 'balance' }}
           >
             Frame any post like it belongs on screen.
           </h1>
-          <p className="mx-auto mt-3.5 max-w-md text-sm leading-relaxed text-[#5F6670] sm:text-base">
+          <p className="mx-auto mt-3.5 max-w-md text-sm leading-relaxed text-[#5F6670] dark:text-[#9CA3AF] sm:text-base">
             Paste a link, drop media, or enter text to craft clean cropped social windows with live metadata.
           </p>
         </div>
@@ -114,7 +116,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
           <div
             role="tablist"
             aria-label="Choose input method"
-            className="inline-flex items-center gap-1 rounded-xl border border-[#E6E8EB] bg-[#F2F3F5] p-1"
+            className="inline-flex items-center gap-1 rounded-xl border border-[#E6E8EB] bg-[#F2F3F5] p-1 dark:border-[#242830] dark:bg-[#14161A]"
           >
             <button
               type="button"
@@ -126,8 +128,8 @@ export const LandingView: React.FC<LandingViewProps> = ({
               }}
               className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-colors duration-150 whitespace-nowrap shrink-0 min-h-[40px] ${
                 mode === 'url-media'
-                  ? 'bg-white text-[#111315] shadow-xs'
-                  : 'text-[#5F6670] hover:text-[#111315]'
+                  ? 'bg-white text-[#111315] shadow-xs dark:bg-[#232730] dark:text-[#F3F4F6]'
+                  : 'text-[#5F6670] hover:text-[#111315] dark:text-[#9CA3AF] dark:hover:text-[#F3F4F6]'
               }`}
             >
               <Link2 className="h-4 w-4" aria-hidden="true" />
@@ -143,8 +145,8 @@ export const LandingView: React.FC<LandingViewProps> = ({
               }}
               className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-colors duration-150 whitespace-nowrap shrink-0 min-h-[40px] ${
                 mode === 'text'
-                  ? 'bg-white text-[#111315] shadow-xs'
-                  : 'text-[#5F6670] hover:text-[#111315]'
+                  ? 'bg-white text-[#111315] shadow-xs dark:bg-[#232730] dark:text-[#F3F4F6]'
+                  : 'text-[#5F6670] hover:text-[#111315] dark:text-[#9CA3AF] dark:hover:text-[#F3F4F6]'
               }`}
             >
               <Type className="h-4 w-4" aria-hidden="true" />
@@ -155,10 +157,10 @@ export const LandingView: React.FC<LandingViewProps> = ({
 
         {/* Minimal Composer Surface */}
         <div
-          className={`mt-5 rounded-2xl border bg-white p-2 transition-colors duration-150 ${
+          className={`mt-5 rounded-2xl border bg-white p-2 transition-colors duration-150 dark:bg-[#14161A] ${
             isDraggingFile
-              ? 'border-[#111315] bg-[#F5F7FA]'
-              : 'border-[#E2E5EA] focus-within:border-[#111315]'
+              ? 'border-[#111315] bg-[#F5F7FA] dark:border-[#F3F4F6] dark:bg-[#1C2028]'
+              : 'border-[#E2E5EA] focus-within:border-[#111315] dark:border-[#242830] dark:focus-within:border-[#525A68]'
           }`}
           onDragOver={(e) => {
             e.preventDefault();
@@ -188,7 +190,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
                   }}
                   placeholder="Paste an X, Reddit, LinkedIn, Facebook, or web URL..."
                   aria-label="Paste a URL"
-                  className="w-full min-w-0 bg-transparent py-2.5 text-sm text-[#111315] placeholder:text-[#8B929E] focus:outline-none sm:text-[15px]"
+                  className="w-full min-w-0 bg-transparent py-2.5 text-sm text-[#111315] placeholder:text-[#8B929E] focus:outline-none dark:text-[#F3F4F6] dark:placeholder:text-[#6B7280] sm:text-[15px]"
                 />
               </div>
 
@@ -206,7 +208,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl px-3.5 py-2.5 text-xs font-medium text-[#5F6670] transition-colors duration-150 hover:bg-[#F4F5F7] hover:text-[#111315] whitespace-nowrap shrink-0 min-h-[44px] sm:flex-none"
+                  className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl px-3.5 py-2.5 text-xs font-medium text-[#5F6670] transition-colors duration-150 hover:bg-[#F4F5F7] hover:text-[#111315] dark:text-[#9CA3AF] dark:hover:bg-[#1F232B] dark:hover:text-[#F3F4F6] whitespace-nowrap shrink-0 min-h-[44px] sm:flex-none"
                   title="Upload image from device"
                 >
                   <ImagePlus className="h-4 w-4" aria-hidden="true" />
@@ -215,7 +217,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
                 <button
                   type="submit"
                   disabled={isFetchingUrl || !urlValue.trim()}
-                  className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#111315] px-5 py-2.5 text-sm font-medium text-white transition-colors duration-150 hover:bg-[#272B30] disabled:cursor-not-allowed disabled:opacity-40 whitespace-nowrap shrink-0 min-h-[44px] sm:flex-none"
+                  className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#111315] px-5 py-2.5 text-sm font-medium text-white transition-colors duration-150 hover:bg-[#272B30] disabled:cursor-not-allowed disabled:opacity-40 dark:bg-[#F3F4F6] dark:text-[#0C0D10] dark:hover:bg-white whitespace-nowrap shrink-0 min-h-[44px] sm:flex-none"
                 >
                   {isFetchingUrl ? (
                     <>
@@ -243,21 +245,21 @@ export const LandingView: React.FC<LandingViewProps> = ({
                 onChange={(e) => setTextValue(e.target.value)}
                 placeholder="Paste a post, Reddit story, or email replies (separate replies with ---)..."
                 aria-label="Enter text to frame"
-                className="w-full resize-none bg-transparent px-2 py-1 text-[15px] leading-relaxed text-[#111315] placeholder:text-[#8B929E] focus:outline-none"
+                className="w-full resize-none bg-transparent px-2 py-1 text-[15px] leading-relaxed text-[#111315] placeholder:text-[#8B929E] focus:outline-none dark:text-[#F3F4F6] dark:placeholder:text-[#6B7280]"
               />
-              <div className="flex flex-col gap-2 border-t border-[#F0F1F4] pt-2 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex flex-col gap-2 border-t border-[#F0F1F4] pt-2 dark:border-[#242830] sm:flex-row sm:items-center sm:justify-between">
                 <input
                   type="text"
                   value={authorValue}
                   onChange={(e) => setAuthorValue(e.target.value)}
                   placeholder="Optional author or @handle"
                   aria-label="Author or handle"
-                  className="w-full min-w-0 bg-transparent px-2 py-2 text-xs text-[#111315] placeholder:text-[#8B929E] focus:outline-none sm:w-64"
+                  className="w-full min-w-0 bg-transparent px-2 py-2 text-xs text-[#111315] placeholder:text-[#8B929E] focus:outline-none dark:text-[#F3F4F6] dark:placeholder:text-[#6B7280] sm:w-64"
                 />
                 <button
                   type="submit"
                   disabled={!textValue.trim()}
-                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#111315] px-5 py-2.5 text-sm font-medium text-white transition-colors duration-150 hover:bg-[#272B30] disabled:cursor-not-allowed disabled:opacity-40 whitespace-nowrap shrink-0 min-h-[44px]"
+                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#111315] px-5 py-2.5 text-sm font-medium text-white transition-colors duration-150 hover:bg-[#272B30] disabled:cursor-not-allowed disabled:opacity-40 dark:bg-[#F3F4F6] dark:text-[#0C0D10] dark:hover:bg-white whitespace-nowrap shrink-0 min-h-[44px]"
                 >
                   <span>Frame Post</span>
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -268,22 +270,22 @@ export const LandingView: React.FC<LandingViewProps> = ({
         </div>
 
         {urlError && (
-          <p role="alert" className="mt-2.5 text-center text-xs font-medium text-[#B91C1C]">
+          <p role="alert" className="mt-2.5 text-center text-xs font-medium text-[#B91C1C] dark:text-[#F87171]">
             {urlError}
           </p>
         )}
       </section>
 
       {/* Cross-Carousel Showcase directly below the ultra-minimal hero */}
-      <CrossCarousel onSelectTemplate={onSelectTemplate} />
+      <CrossCarousel isDark={isDark} onSelectTemplate={onSelectTemplate} />
 
       {/* Quiet Local Drafts Strip (shown only when user has saved drafts) */}
       {savedDrafts.length > 0 && (
-        <section id="drafts" className="mx-auto w-full max-w-6xl px-6 pt-8 pb-16">
-          <div className="border-t border-[#E6E8EB] pt-8">
+        <section id="drafts" className="mx-auto w-full max-w-6xl px-4 pt-8 pb-16 sm:px-6">
+          <div className="border-t border-[#E6E8EB] pt-8 dark:border-[#1E222A]">
             <div className="mb-4 flex items-baseline justify-between">
-              <h2 className="text-sm font-semibold text-[#111315]">Saved Drafts</h2>
-              <span className="font-mono tabular-nums text-xs text-[#8B929E]">
+              <h2 className="text-sm font-semibold text-[#111315] dark:text-[#F3F4F6]">Saved Drafts</h2>
+              <span className="font-mono tabular-nums text-xs text-[#8B929E] dark:text-[#7B8390]">
                 {savedDrafts.length} {savedDrafts.length === 1 ? 'post' : 'posts'}
               </span>
             </div>
@@ -294,22 +296,24 @@ export const LandingView: React.FC<LandingViewProps> = ({
                 return (
                   <div
                     key={draft.id}
-                    className="flex items-center justify-between gap-3 rounded-xl border border-[#E6E8EB] bg-white px-4 py-3.5 transition-colors hover:border-[#C9CED6]"
+                    className="flex items-center justify-between gap-3 rounded-xl border border-[#E6E8EB] bg-white px-4 py-3.5 transition-colors hover:border-[#C9CED6] dark:border-[#242830] dark:bg-[#14161A] dark:hover:border-[#3A404D]"
                   >
                     <button
                       type="button"
                       onClick={() => onOpenDraft(draft)}
                       className="min-w-0 flex-1 text-left"
                     >
-                      <p className="truncate text-sm font-medium text-[#111315]">{summary}</p>
-                      <p className="mt-0.5 text-xs text-[#6B7280]">
+                      <p className="truncate text-sm font-medium text-[#111315] dark:text-[#F3F4F6]">
+                        {summary}
+                      </p>
+                      <p className="mt-0.5 text-xs text-[#6B7280] dark:text-[#9CA3AF]">
                         {meta.label} · {draft.style.cardTheme === 'dark' ? 'Dark' : 'Light'}
                       </p>
                     </button>
                     <button
                       type="button"
                       onClick={() => onDeleteDraft(draft.id)}
-                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-[#8B929E] transition-colors hover:bg-[#F4F5F7] hover:text-[#111315]"
+                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-[#8B929E] transition-colors hover:bg-[#F4F5F7] hover:text-[#111315] dark:text-[#7B8390] dark:hover:bg-[#1F232B] dark:hover:text-[#F3F4F6]"
                       aria-label={`Delete draft ${meta.label}`}
                     >
                       <Trash2 className="h-4 w-4" />

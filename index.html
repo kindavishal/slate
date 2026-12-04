@@ -24,26 +24,54 @@
       content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
     />
     <meta name="googlebot" content="index, follow" />
-    <meta name="color-scheme" content="light" />
+    <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" content="#FAFAFA" />
     <meta name="msapplication-TileColor" content="#111315" />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('slate_theme');
+          var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var isDark = saved ? saved === 'dark' : prefersDark;
+          if (isDark) {
+            document.documentElement.classList.add('dark');
+            var meta = document.querySelector('meta[name="theme-color"]');
+            if (meta) meta.setAttribute('content', '#0C0D10');
+          }
+        } catch (e) {}
+      })();
+    </script>
 
     <!-- Canonical & Attribution -->
-    <link rel="canonical" href="__SITE_URL__/" />
+    <link rel="canonical" href="https://ais-pre-pawkwhfp5moypne67emqic-479000834577.asia-east1.run.app/" />
     <link rel="author" href="/humans.txt" />
+    <meta
+      itemprop="image"
+      content="https://ais-pre-pawkwhfp5moypne67emqic-479000834577.asia-east1.run.app/og-image.jpg"
+    />
 
     <!-- OpenGraph / Social Link Preview -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Slate" />
     <meta property="og:locale" content="en_US" />
-    <meta property="og:url" content="__SITE_URL__/" />
+    <meta property="og:url" content="https://ais-pre-pawkwhfp5moypne67emqic-479000834577.asia-east1.run.app/" />
     <meta property="og:title" content="Slate — Frame Social Posts from URLs, Media &amp; Text" />
     <meta
       property="og:description"
       content="Turn any URL, image, or text into clean cropped social windows for X, Reddit, Instagram, LinkedIn, Facebook, Threads, Bluesky, Email, and Custom frames."
     />
-    <meta property="og:image" content="__SITE_URL__/og-image.jpg" />
-    <meta property="og:image:secure_url" content="__SITE_URL__/og-image.jpg" />
+    <meta
+      property="og:image"
+      content="https://ais-pre-pawkwhfp5moypne67emqic-479000834577.asia-east1.run.app/og-image.jpg"
+    />
+    <meta
+      property="og:image:url"
+      content="https://ais-pre-pawkwhfp5moypne67emqic-479000834577.asia-east1.run.app/og-image.jpg"
+    />
+    <meta
+      property="og:image:secure_url"
+      content="https://ais-pre-pawkwhfp5moypne67emqic-479000834577.asia-east1.run.app/og-image.jpg"
+    />
     <meta property="og:image:type" content="image/jpeg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
@@ -54,13 +82,20 @@
 
     <!-- Twitter / X Card -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:url" content="__SITE_URL__/" />
+    <meta name="twitter:url" content="https://ais-pre-pawkwhfp5moypne67emqic-479000834577.asia-east1.run.app/" />
     <meta name="twitter:title" content="Slate — Frame Social Posts from URLs, Media &amp; Text" />
     <meta
       name="twitter:description"
       content="Turn any URL, image, or text into clean cropped social windows for X, Reddit, Instagram, LinkedIn, Facebook, Threads, Bluesky, Email, and Custom frames."
     />
-    <meta name="twitter:image" content="__SITE_URL__/og-image.jpg" />
+    <meta
+      name="twitter:image"
+      content="https://ais-pre-pawkwhfp5moypne67emqic-479000834577.asia-east1.run.app/og-image.jpg"
+    />
+    <meta
+      name="twitter:image:src"
+      content="https://ais-pre-pawkwhfp5moypne67emqic-479000834577.asia-east1.run.app/og-image.jpg"
+    />
     <meta
       name="twitter:image:alt"
       content="Slate preview showing clean framed social post windows on a minimalist off-white studio surface"
@@ -98,8 +133,8 @@
           {
             "@type": "WebApplication",
             "name": "Slate",
-            "url": "__SITE_URL__/",
-            "image": "__SITE_URL__/og-image.jpg",
+            "url": "https://ais-pre-pawkwhfp5moypne67emqic-479000834577.asia-east1.run.app/",
+            "image": "https://ais-pre-pawkwhfp5moypne67emqic-479000834577.asia-east1.run.app/og-image.jpg",
             "description": "Turn any URL, image, or text into clean cropped social windows for X, Reddit, Instagram, LinkedIn, Facebook, Threads, Bluesky, Email, and Custom frames.",
             "applicationCategory": "DesignApplication",
             "operatingSystem": "All",
@@ -127,7 +162,7 @@
           {
             "@type": "WebSite",
             "name": "Slate",
-            "url": "__SITE_URL__/",
+            "url": "https://ais-pre-pawkwhfp5moypne67emqic-479000834577.asia-east1.run.app/",
             "description": "Minimal open-source social framing PWA for URLs, media, and text."
           },
           {
@@ -163,7 +198,7 @@
       }
     </script>
   </head>
-  <body class="bg-[#FAFAFA] text-[#111315] antialiased selection:bg-[#111315] selection:text-white">
+  <body class="bg-[#FAFAFA] text-[#111315] antialiased selection:bg-[#111315] selection:text-white dark:bg-[#0C0D10] dark:text-[#F3F4F6] dark:selection:bg-[#F3F4F6] dark:selection:text-[#0C0D10]">
     <div id="root"></div>
     <noscript>
       <main style="max-width:640px;margin:64px auto;padding:0 24px;font-family:sans-serif;line-height:1.6;">

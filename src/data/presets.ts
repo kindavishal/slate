@@ -28,33 +28,100 @@ export const PLATFORM_META_MAP: Record<PlatformId, PlatformMeta> = PLATFORMS.red
 );
 
 export const CANVAS_BACKDROPS: CanvasBackdrop[] = [
-  { id: 'obsidian', label: 'Obsidian', value: '#0C0D10', isDark: true },
-  { id: 'slate', label: 'Graphite', value: '#1D2127', isDark: true },
-  { id: 'alabaster', label: 'Alabaster', value: '#F2F3F5', isDark: false },
-  { id: 'travertine', label: 'Stone', value: '#EAE6DF', isDark: false },
+  // Solids
+  { id: 'obsidian', label: 'Obsidian', value: '#0C0D10', isDark: true, kind: 'solid' },
+  { id: 'slate', label: 'Graphite', value: '#1D2127', isDark: true, kind: 'solid' },
+  { id: 'alabaster', label: 'Alabaster', value: '#F2F3F5', isDark: false, kind: 'solid' },
+  { id: 'travertine', label: 'Stone', value: '#EAE6DF', isDark: false, kind: 'solid' },
+
+  // Light & Airy Gradients
   {
     id: 'mist',
     label: 'Cool Mist',
     value: 'linear-gradient(135deg, #DFE6EE 0%, #EFF2F6 100%)',
     isDark: false,
+    kind: 'gradient',
   },
   {
-    id: 'midnight',
-    label: 'Midnight',
-    value: 'linear-gradient(135deg, #1E293B 0%, #0F172A 100%)',
+    id: 'apricot',
+    label: 'Soft Apricot',
+    value: 'linear-gradient(135deg, #FDE7D9 0%, #F8D5E0 52%, #ECE6F6 100%)',
+    isDark: false,
+    kind: 'gradient',
+  },
+  {
+    id: 'sage',
+    label: 'Sage Linen',
+    value: 'linear-gradient(135deg, #DCE7DF 0%, #EEF2EA 55%, #E4E9E5 100%)',
+    isDark: false,
+    kind: 'gradient',
+  },
+  {
+    id: 'alpine',
+    label: 'Alpine Sky',
+    value: 'linear-gradient(135deg, #DBEAFE 0%, #E0E7FF 52%, #F3E8FF 100%)',
+    isDark: false,
+    kind: 'gradient',
+  },
+
+  // Vibrant & Atmospheric Gradients
+  {
+    id: 'dusk',
+    label: 'Warm Dusk',
+    value: 'linear-gradient(135deg, #F97316 0%, #EC4899 55%, #8B5CF6 100%)',
     isDark: true,
+    kind: 'gradient',
   },
   {
     id: 'cobalt',
     label: 'Cobalt',
     value: 'linear-gradient(135deg, #2563EB 0%, #1E40AF 100%)',
     isDark: true,
+    kind: 'gradient',
   },
   {
-    id: 'dusk',
-    label: 'Warm Dusk',
-    value: 'linear-gradient(135deg, #F97316 0%, #DB2777 100%)',
+    id: 'aurora',
+    label: 'Aurora',
+    value: 'linear-gradient(135deg, #0D9488 0%, #0284C7 52%, #4F46E5 100%)',
     isDark: true,
+    kind: 'gradient',
+  },
+  {
+    id: 'terracotta',
+    label: 'Terracotta',
+    value: 'linear-gradient(135deg, #EA580C 0%, #B91C1C 58%, #450A0A 100%)',
+    isDark: true,
+    kind: 'gradient',
+  },
+
+  // Deep Dark Studio Gradients
+  {
+    id: 'midnight',
+    label: 'Midnight',
+    value: 'linear-gradient(135deg, #1E293B 0%, #0F172A 100%)',
+    isDark: true,
+    kind: 'gradient',
+  },
+  {
+    id: 'forest',
+    label: 'Deep Forest',
+    value: 'linear-gradient(135deg, #064E3B 0%, #0D2818 58%, #090D0B 100%)',
+    isDark: true,
+    kind: 'gradient',
+  },
+  {
+    id: 'nocturne',
+    label: 'Indigo Noir',
+    value: 'linear-gradient(135deg, #312E81 0%, #1E1B4B 55%, #0B0D14 100%)',
+    isDark: true,
+    kind: 'gradient',
+  },
+  {
+    id: 'espresso',
+    label: 'Espresso',
+    value: 'linear-gradient(135deg, #3F3329 0%, #241D18 55%, #110E0C 100%)',
+    isDark: true,
+    kind: 'gradient',
   },
 ];
 
@@ -789,5 +856,76 @@ export const SHOWCASE_MASONRY_COLUMNS: Array<{
     posts: [SHOWCASE_MASONRY_POSTS[7], SHOWCASE_MASONRY_POSTS[9]], // Threads Nordic (tall) + Bluesky Swiss (tall)
   },
 ];
+
+// Curated dark-mode card & backdrop pairings for the landing carousel so every
+// pin harmonizes with Slate's dark canvas and showcases matching studio gradients.
+const DARK_MODE_CAROUSEL_THEMES: Record<
+  string,
+  { cardTheme: 'light' | 'dark'; background: string }
+> = {
+  'show-instagram-1': {
+    cardTheme: 'dark',
+    background: 'linear-gradient(135deg, #3F3329 0%, #241D18 55%, #110E0C 100%)',
+  },
+  'show-x-1': {
+    cardTheme: 'dark',
+    background: 'linear-gradient(135deg, #1E293B 0%, #0F172A 100%)',
+  },
+  'show-reddit-1': {
+    cardTheme: 'dark',
+    background: 'linear-gradient(135deg, #EA580C 0%, #B91C1C 58%, #450A0A 100%)',
+  },
+  'show-linkedin-1': {
+    cardTheme: 'dark',
+    background: 'linear-gradient(135deg, #0D9488 0%, #0284C7 52%, #4F46E5 100%)',
+  },
+  'show-facebook-1': {
+    cardTheme: 'dark',
+    background: 'linear-gradient(135deg, #1E293B 0%, #0F172A 100%)',
+  },
+  'show-ig-botanical': {
+    cardTheme: 'dark',
+    background: 'linear-gradient(135deg, #064E3B 0%, #0D2818 58%, #090D0B 100%)',
+  },
+  'show-email-1': {
+    cardTheme: 'dark',
+    background: 'linear-gradient(135deg, #312E81 0%, #1E1B4B 55%, #0B0D14 100%)',
+  },
+  'show-threads-1': {
+    cardTheme: 'dark',
+    background: 'linear-gradient(135deg, #0D9488 0%, #0284C7 52%, #4F46E5 100%)',
+  },
+  'show-x-dark': {
+    cardTheme: 'dark',
+    background: 'linear-gradient(135deg, #F97316 0%, #EC4899 55%, #8B5CF6 100%)',
+  },
+  'show-bluesky-1': {
+    cardTheme: 'dark',
+    background: 'linear-gradient(135deg, #2563EB 0%, #1E40AF 100%)',
+  },
+  'show-reddit-story': {
+    cardTheme: 'dark',
+    background: 'linear-gradient(135deg, #312E81 0%, #1E1B4B 55%, #0B0D14 100%)',
+  },
+  'show-custom-1': {
+    cardTheme: 'dark',
+    background: 'linear-gradient(135deg, #3F3329 0%, #241D18 55%, #110E0C 100%)',
+  },
+};
+
+export function getThemedShowcasePost(post: SlateDraft, isDark: boolean): SlateDraft {
+  if (!isDark) return post;
+  const override = DARK_MODE_CAROUSEL_THEMES[post.id];
+  if (!override) return post;
+  return {
+    ...post,
+    style: {
+      ...post.style,
+      cardTheme: override.cardTheme,
+      background: override.background,
+    },
+  };
+}
+
 
 

@@ -1,14 +1,19 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight } from 'lucide-react';
-import { PLATFORM_META_MAP, SHOWCASE_MASONRY_COLUMNS } from '../data/presets';
+import {
+  PLATFORM_META_MAP,
+  SHOWCASE_MASONRY_COLUMNS,
+  getThemedShowcasePost,
+} from '../data/presets';
 import type { SlateDraft } from '../types';
 import { PlatformCardPreview } from './PlatformCardPreview';
 
 interface CrossCarouselProps {
+  isDark: boolean;
   onSelectTemplate: (draft: SlateDraft) => void;
 }
 
-export const CrossCarousel: React.FC<CrossCarouselProps> = ({ onSelectTemplate }) => {
+export const CrossCarousel: React.FC<CrossCarouselProps> = ({ isDark, onSelectTemplate }) => {
   const repeatedColumns = [...SHOWCASE_MASONRY_COLUMNS, ...SHOWCASE_MASONRY_COLUMNS];
   const scrollRef = useRef<HTMLDivElement>(null);
   const pausedRef = useRef(false);
@@ -194,10 +199,11 @@ export const CrossCarousel: React.FC<CrossCarouselProps> = ({ onSelectTemplate }
                 className={`flex w-[272px] shrink-0 flex-col gap-4 sm:w-[300px] sm:gap-5 lg:w-[316px] ${col.offsetClass}`}
               >
                 {col.posts.map((post) => {
-                  const meta = PLATFORM_META_MAP[post.platform];
+                  const themedPost = getThemedShowcasePost(post, isDark);
+                  const meta = PLATFORM_META_MAP[themedPost.platform];
                   return (
                     <button
-                      key={`${post.id}-${colIndex}`}
+                      key={`${themedPost.id}-${colIndex}`}
                       type="button"
                       tabIndex={isClone ? -1 : 0}
                       draggable={false}
@@ -206,30 +212,30 @@ export const CrossCarousel: React.FC<CrossCarouselProps> = ({ onSelectTemplate }
                           e.preventDefault();
                           return;
                         }
-                        onSelectTemplate(post);
+                        onSelectTemplate(themedPost);
                       }}
                       className="group block w-full text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#2563EB]"
                       aria-label={`Customize ${meta.label} framed post`}
                     >
-                      <div className="relative w-full overflow-hidden rounded-2xl border border-[#E6E8EB] bg-white transition-transform duration-200 ease-out group-hover:-translate-y-1">
+                      <div className="relative w-full overflow-hidden rounded-2xl border border-[#E6E8EB] bg-white transition-transform duration-200 ease-out group-hover:-translate-y-1 dark:border-[#242830] dark:bg-[#14161A]">
                         <div className="pointer-events-none">
-                          <PlatformCardPreview draft={post} compact />
+                          <PlatformCardPreview draft={themedPost} compact />
                         </div>
 
-                        <div className="pointer-events-none absolute inset-0 flex items-end justify-end bg-gradient-to-t from-black/25 via-transparent to-transparent p-3 opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100">
-                          <span className="inline-flex items-center gap-1 rounded-lg bg-[#111315] px-3 py-1.5 text-xs font-medium text-white shadow-md">
+                        <div className="pointer-events-none absolute inset-0 flex items-end justify-end bg-gradient-to-t from-black/35 via-transparent to-transparent p-3 opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100">
+                          <span className="inline-flex items-center gap-1 rounded-lg bg-[#111315] px-3 py-1.5 text-xs font-medium text-white shadow-md dark:bg-[#F3F4F6] dark:text-[#0C0D10]">
                             <span>Try Frame</span>
                             <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                           </span>
                         </div>
                       </div>
 
-                      <div className="mt-2 flex items-center justify-between gap-2 px-1 text-xs text-[#6B7280]">
-                        <span className="truncate font-medium text-[#272B30] transition-colors group-hover:text-[#111315]">
+                      <div className="mt-2 flex items-center justify-between gap-2 px-1 text-xs text-[#6B7280] dark:text-[#9CA3AF]">
+                        <span className="truncate font-medium text-[#272B30] transition-colors group-hover:text-[#111315] dark:text-[#D1D5DB] dark:group-hover:text-[#F3F4F6]">
                           {meta.label}
                         </span>
-                        <span className="shrink-0 text-[11px] text-[#8B929E]">
-                          {post.style.cardTheme === 'dark' ? 'Dark' : 'Light'}
+                        <span className="shrink-0 text-[11px] text-[#8B929E] dark:text-[#7B8390]">
+                          {themedPost.style.cardTheme === 'dark' ? 'Dark' : 'Light'}
                         </span>
                       </div>
                     </button>
