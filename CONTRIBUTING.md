@@ -15,7 +15,7 @@ Thank you for your interest in contributing to **Slate**! We welcome bug reports
 1. Fork the repository and clone your fork locally:
 
    ```bash
-   git clone https://github.com/<your-username>/slate.git
+   git clone https://github.com/kindavishal/slate.git
    cd slate
    ```
 

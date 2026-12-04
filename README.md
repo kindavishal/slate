@@ -41,7 +41,7 @@ Slate is an open-source Progressive Web App (PWA) that turns any URL, uploaded i
 ### Installation
 
 ```bash
-git clone https://github.com/<your-username>/slate.git
+git clone https://github.com/kindavishal/slate.git
 cd slate
 npm install
 ```
