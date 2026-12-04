@@ -3,19 +3,85 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>Slate — Framed Social Posts</title>
-    <meta name="description" content="Frame any link, image, or thought into refined social media posts with automated smart cropping and custom typography." />
-    <meta property="og:title" content="Slate — Framed Social Posts" />
-    <meta property="og:description" content="Frame any link, image, or thought into refined social media posts with automated smart cropping and custom typography." />
-    <meta property="og:type" content="website" />
-    <meta name="twitter:card" content="summary_large_image" />
+
+    <!-- Primary SEO Meta Tags -->
+    <title>Slate — Frame Social Posts from URLs, Media &amp; Text</title>
+    <meta name="title" content="Slate — Frame Social Posts from URLs, Media &amp; Text" />
+    <meta
+      name="description"
+      content="Turn any URL, image, or text into clean cropped social windows for X, Reddit, Instagram, LinkedIn, Facebook, Threads, Bluesky, Email, and Custom frames."
+    />
+    <meta
+      name="keywords"
+      content="social post framer, tweet screenshot generator, reddit post card, linkedin post maker, social media mockup, smart image crop, pwa social creator, open source social tool"
+    />
+    <meta name="author" content="@kindavishal" />
+    <meta name="creator" content="@kindavishal" />
+    <meta name="publisher" content="Slate" />
+    <meta name="application-name" content="Slate" />
+    <meta
+      name="robots"
+      content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
+    />
+    <meta name="googlebot" content="index, follow" />
+    <meta name="color-scheme" content="light" />
     <meta name="theme-color" content="#FAFAFA" />
+    <meta name="msapplication-TileColor" content="#111315" />
+
+    <!-- Canonical & Attribution -->
+    <link rel="canonical" href="__SITE_URL__/" />
+    <link rel="author" href="/humans.txt" />
+
+    <!-- OpenGraph / Social Link Preview -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Slate" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:url" content="__SITE_URL__/" />
+    <meta property="og:title" content="Slate — Frame Social Posts from URLs, Media &amp; Text" />
+    <meta
+      property="og:description"
+      content="Turn any URL, image, or text into clean cropped social windows for X, Reddit, Instagram, LinkedIn, Facebook, Threads, Bluesky, Email, and Custom frames."
+    />
+    <meta property="og:image" content="__SITE_URL__/og-image.jpg" />
+    <meta property="og:image:secure_url" content="__SITE_URL__/og-image.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="Slate preview showing clean framed social post windows on a minimalist off-white studio surface"
+    />
+
+    <!-- Twitter / X Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:url" content="__SITE_URL__/" />
+    <meta name="twitter:title" content="Slate — Frame Social Posts from URLs, Media &amp; Text" />
+    <meta
+      name="twitter:description"
+      content="Turn any URL, image, or text into clean cropped social windows for X, Reddit, Instagram, LinkedIn, Facebook, Threads, Bluesky, Email, and Custom frames."
+    />
+    <meta name="twitter:image" content="__SITE_URL__/og-image.jpg" />
+    <meta
+      name="twitter:image:alt"
+      content="Slate preview showing clean framed social post windows on a minimalist off-white studio surface"
+    />
+    <meta name="twitter:creator" content="@kindavishal" />
+
+    <!-- PWA & Mobile Web App -->
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="Slate" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+
+    <!-- Complete Favicon Suite -->
+    <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="mask-icon" href="/safari-pinned-tab.svg" color="#111315" />
+
+    <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -23,10 +89,92 @@
       rel="stylesheet"
       crossorigin="anonymous"
     />
+
+    <!-- Schema.org Structured Data (JSON-LD) -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebApplication",
+            "name": "Slate",
+            "url": "__SITE_URL__/",
+            "image": "__SITE_URL__/og-image.jpg",
+            "description": "Turn any URL, image, or text into clean cropped social windows for X, Reddit, Instagram, LinkedIn, Facebook, Threads, Bluesky, Email, and Custom frames.",
+            "applicationCategory": "DesignApplication",
+            "operatingSystem": "All",
+            "browserRequirements": "Requires JavaScript. Works offline as a Progressive Web App.",
+            "isAccessibleForFree": true,
+            "license": "https://opensource.org/licenses/MIT",
+            "author": {
+              "@type": "Person",
+              "name": "@kindavishal",
+              "url": "https://github.com/kindavishal"
+            },
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "USD"
+            },
+            "featureList": [
+              "Automatic live metadata and media extraction from X, Reddit, Bluesky, and Open Graph URLs",
+              "9 authentic cropped platform screens including Custom / Free, X, Reddit, Instagram, LinkedIn, Facebook, Threads, Email, and Bluesky",
+              "Automated smart focal-point image cropping and drag-to-pan framing",
+              "Light and Dark screen themes, custom backdrops, aspect ratios, and typography styles",
+              "2x and 3x retina PNG/JPEG downloads, clipboard copy, and native Web Share"
+            ]
+          },
+          {
+            "@type": "WebSite",
+            "name": "Slate",
+            "url": "__SITE_URL__/",
+            "description": "Minimal open-source social framing PWA for URLs, media, and text."
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "Which social media platforms does Slate support?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Slate renders authentic cropped windows for X (Twitter), Reddit, Instagram, LinkedIn, Facebook, Threads, Email threads, Bluesky, and a platform-free Custom frame mode."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Can Slate automatically pull metadata and images from a URL?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes. Pasting a public link from X, Reddit, Bluesky, or any Open Graph website automatically extracts author details, text, engagement counts, and images with smart focal cropping."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Is Slate free and installable offline?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes. Slate is free, open source under the MIT license, and installable as a Progressive Web App with offline access to local media framing and saved drafts."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
   </head>
   <body class="bg-[#FAFAFA] text-[#111315] antialiased selection:bg-[#111315] selection:text-white">
     <div id="root"></div>
+    <noscript>
+      <main style="max-width:640px;margin:64px auto;padding:0 24px;font-family:sans-serif;line-height:1.6;">
+        <h1>Slate — Frame Social Posts from URLs, Media &amp; Text</h1>
+        <p>
+          Turn any URL, image, or text into clean cropped social windows for X, Reddit, Instagram,
+          LinkedIn, Facebook, Threads, Bluesky, Email threads, and Custom frames. Please enable
+          JavaScript to launch the interactive Slate studio.
+        </p>
+      </main>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
-

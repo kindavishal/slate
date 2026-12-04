@@ -1,6 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
-  <rect width="512" height="512" rx="112" fill="#111315"/>
-  <rect x="104" y="104" width="304" height="304" rx="36" stroke="#FAFAFA" stroke-width="24"/>
-  <rect x="164" y="164" width="184" height="128" rx="14" fill="#FAFAFA"/>
-  <rect x="164" y="322" width="116" height="18" rx="9" fill="#9CA3AF"/>
+  <style>
+    .bg { fill: #111315; }
+    .frame { stroke: #FAFAFA; }
+    .media { fill: #FAFAFA; }
+    .line { fill: #9CA3AF; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #FAFAFA; }
+      .frame { stroke: #111315; }
+      .media { fill: #111315; }
+      .line { fill: #5F6670; }
+    }
+  </style>
+  <rect class="bg" width="512" height="512" rx="112"/>
+  <rect class="frame" x="104" y="104" width="304" height="304" rx="36" stroke-width="24"/>
+  <rect class="media" x="164" y="164" width="184" height="128" rx="14"/>
+  <rect class="line" x="164" y="322" width="116" height="18" rx="9"/>
 </svg>

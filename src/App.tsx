@@ -3,7 +3,12 @@ import { LandingView } from './components/LandingView';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { PWAInstallButton } from './components/PWAInstallButton';
 import { StudioView } from './components/StudioView';
-import { AVATAR_COLORS, createBaseDraft, syncDraftAcrossPlatforms } from './data/presets';
+import {
+  AVATAR_COLORS,
+  PLATFORM_META_MAP,
+  createBaseDraft,
+  syncDraftAcrossPlatforms,
+} from './data/presets';
 import { usePWAInstall } from './hooks/usePWAInstall';
 import type { FetchedUrlResponse, PlatformId, SlateDraft } from './types';
 import { analyzeImageFocalPoint } from './utils/smartCrop';
@@ -36,6 +41,21 @@ export default function App() {
       // Ignore storage quota errors for large inline images
     }
   }, [savedDrafts]);
+
+  useEffect(() => {
+    if (activeDraft) {
+      const label = PLATFORM_META_MAP[activeDraft.platform]?.label || 'Studio';
+      document.title = `Slate — ${label} Studio`;
+    } else {
+      document.title = 'Slate — Frame Social Posts from URLs, Media & Text';
+    }
+
+    const canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+    const currentUrl = `${window.location.origin}${window.location.pathname}`;
+    if (canonical) {
+      canonical.href = currentUrl;
+    }
+  }, [activeDraft?.platform, Boolean(activeDraft)]);
 
   const fetchUrlIntoDraft = async (rawUrl: string, mergeIntoExisting: boolean) => {
     setIsFetchingUrl(true);

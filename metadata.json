@@ -1,6 +1,6 @@
 {
   "name": "Slate",
-  "description": "Frame any link, image, or thought into refined social media posts with automated smart cropping and custom typography.",
+  "description": "Turn any URL, image, or text into clean cropped social windows for X, Reddit, Instagram, LinkedIn, Facebook, Threads, Bluesky, Email, and Custom frames.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

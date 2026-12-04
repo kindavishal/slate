@@ -1,0 +1,10 @@
+/* TEAM */
+Creator: @kindavishal
+GitHub: https://github.com/kindavishal
+Repository: https://github.com/kindavishal/slate
+
+/* SITE */
+Name: Slate
+Language: English
+Standards: HTML5, CSS3, TypeScript, Progressive Web App
+License: MIT

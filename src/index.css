@@ -22,35 +22,7 @@
   }
 }
 
-/* Pinterest masonry horizontal carousel (compositor-only) */
-@keyframes slate-marquee-left {
-  0% {
-    transform: translate3d(0%, 0, 0);
-  }
-  100% {
-    transform: translate3d(-50%, 0, 0);
-  }
-}
-
-.slate-masonry-track {
-  display: flex;
-  width: max-content;
-  animation: slate-marquee-left 64s linear infinite;
-  will-change: transform;
-}
-
-.slate-carousel-viewport:hover .slate-masonry-track,
-.slate-carousel-viewport:focus-within .slate-masonry-track {
-  animation-play-state: paused;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .slate-masonry-track {
-    animation: none;
-  }
-}
-
-/* Hide horizontal scrollbar on compact touch tab strips */
+/* Hide scrollbars cleanly across browsers without affecting scroll behavior */
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
@@ -58,6 +30,8 @@
 
 .no-scrollbar::-webkit-scrollbar {
   display: none;
+  width: 0;
+  height: 0;
 }
 
 /* Subtle architectural range slider styling */

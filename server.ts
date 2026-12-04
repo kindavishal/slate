@@ -1,6 +1,7 @@
 import express from 'express';
 import type { Request, Response } from 'express';
 import dns from 'node:dns/promises';
+import fs from 'node:fs/promises';
 import net from 'node:net';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -628,6 +629,59 @@ async function startServer() {
     }
   });
 
+  const resolveSiteOrigin = (req: Request): string => {
+    const envUrl = process.env.APP_URL?.trim();
+    if (envUrl && envUrl !== 'MY_APP_URL') {
+      try {
+        const parsed = new URL(envUrl);
+        if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+          return parsed.origin;
+        }
+      } catch {
+        // Fall through to validated request host
+      }
+    }
+    const rawProto = (req.headers['x-forwarded-proto'] as string | undefined)
+      ?.split(',')[0]
+      ?.trim()
+      ?.toLowerCase();
+    const proto = rawProto === 'https' || rawProto === 'http' ? rawProto : req.protocol || 'https';
+    const rawHost = (
+      (req.headers['x-forwarded-host'] as string | undefined) ||
+      req.headers.host ||
+      'localhost:3000'
+    )
+      .split(',')[0]
+      .trim();
+    const safeHost = /^[a-zA-Z0-9.-]+(?::\d{1,5})?$/.test(rawHost) ? rawHost : 'localhost:3000';
+    return `${proto}://${safeHost}`;
+  };
+
+  app.get('/robots.txt', (req: Request, res: Response) => {
+    const origin = resolveSiteOrigin(req);
+    res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+    res.setHeader('Cache-Control', 'public, max-age=3600');
+    res.send(`User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: ${origin}/sitemap.xml\n`);
+  });
+
+  app.get('/sitemap.xml', (req: Request, res: Response) => {
+    const origin = resolveSiteOrigin(req);
+    const lastmod = new Date().toISOString().slice(0, 10);
+    res.setHeader('Content-Type', 'application/xml; charset=utf-8');
+    res.setHeader('Cache-Control', 'public, max-age=3600');
+    res.send(
+      `<?xml version="1.0" encoding="UTF-8"?>\n` +
+        `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
+        `  <url>\n` +
+        `    <loc>${origin}/</loc>\n` +
+        `    <lastmod>${lastmod}</lastmod>\n` +
+        `    <changefreq>weekly</changefreq>\n` +
+        `    <priority>1.0</priority>\n` +
+        `  </url>\n` +
+        `</urlset>\n`,
+    );
+  });
+
   if (process.env.NODE_ENV !== 'production') {
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
@@ -683,12 +737,28 @@ export class ErrorOverlay {}
 `);
     });
 
+    // Hydrate absolute origin into canonical, OpenGraph, Twitter Card, and JSON-LD tags
+    app.get(['/', '/index.html'], async (req: Request, res: Response, next) => {
+      try {
+        const origin = resolveSiteOrigin(req);
+        const rawHtml = await fs.readFile(path.resolve(__dirname, 'index.html'), 'utf-8');
+        const hydrated = rawHtml.replaceAll('__SITE_URL__', origin);
+        const transformed = await vite.transformIndexHtml(req.originalUrl, hydrated);
+        res.status(200).setHeader('Content-Type', 'text/html; charset=utf-8').send(transformed);
+      } catch (err) {
+        next(err);
+      }
+    });
+
     app.use(vite.middlewares);
   } else {
     const distPath = path.resolve(__dirname, 'dist');
-    app.use(express.static(distPath));
-    app.get('*', (_req: Request, res: Response) => {
-      res.sendFile(path.join(distPath, 'index.html'));
+    const prodHtmlTemplate = await fs.readFile(path.join(distPath, 'index.html'), 'utf-8');
+    app.use(express.static(distPath, { index: false }));
+    app.get('*', (req: Request, res: Response) => {
+      const origin = resolveSiteOrigin(req);
+      const hydrated = prodHtmlTemplate.replaceAll('__SITE_URL__', origin);
+      res.status(200).setHeader('Content-Type', 'text/html; charset=utf-8').send(hydrated);
     });
   }
 
