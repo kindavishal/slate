@@ -1,0 +1,49 @@
+name: Feature Request
+description: Propose a new platform frame, framing control, or export workflow for Slate.
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Have an idea for a new platform window or improvement in **Slate**? Share the details below!
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or Use Case
+      description: What workflow are you trying to accomplish that Slate doesn't support yet?
+      placeholder: I'd like to frame posts from ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed Solution
+      description: Describe how you envision this feature working (e.g., fields, visual layout, or export behavior).
+    validations:
+      required: true
+
+  - type: dropdown
+    id: category
+    attributes:
+      label: Category
+      options:
+        - New Platform Window
+        - Custom / Free Mode Enhancement
+        - URL Metadata Extractor
+        - Smart Crop & Media Tools
+        - Styling & Typography
+        - Export & Sharing
+        - PWA & Mobile UX
+    validations:
+      required: false
+
+  - type: textarea
+    id: references
+    attributes:
+      label: Visual References or Examples
+      description: Optional screenshots, mockups, or public links illustrating the platform layout or behavior.
+    validations:
+      required: false

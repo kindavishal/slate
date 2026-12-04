@@ -1,0 +1,71 @@
+name: Bug Report
+description: Report a visual glitch, export bug, URL fetch failure, or broken interaction.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report an issue with **Slate**. Please fill out the details below so we can reproduce and fix it quickly.
+
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: A concise summary of the bug.
+      placeholder: Describe what went wrong...
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to Reproduce
+      description: Exact steps to trigger the issue.
+      placeholder: |
+        1. Open Slate on ...
+        2. Paste URL / switch to platform ...
+        3. Click ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected Behavior
+      description: What you expected to happen instead.
+    validations:
+      required: false
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Affected Area
+      options:
+        - Landing Page / Carousel
+        - Studio Editor
+        - Platform Frame Rendering
+        - URL Metadata Fetch / Image Proxy
+        - Smart Crop / Drag-to-Pan
+        - Export / Share / Clipboard
+        - PWA / Offline Mode
+        - Other
+    validations:
+      required: true
+
+  - type: input
+    id: environment
+    attributes:
+      label: Browser, OS & Screen Size
+      description: e.g., Chrome 131 on macOS (1440px), Safari on iOS 18 (390px)
+      placeholder: Browser / OS / Device
+    validations:
+      required: false
+
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots or Console Logs
+      description: Drag and drop screenshots or paste any console error messages here.
+    validations:
+      required: false
