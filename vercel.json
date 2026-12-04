@@ -1,0 +1,17 @@
+{
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
+  "headers": [
+    {
+      "source": "/og-image.jpg",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=604800" },
+        { "key": "Access-Control-Allow-Origin", "value": "*" }
+      ]
+    }
+  ],
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": "/api/$1" },
+    { "source": "/((?!api/|assets/|src/|og-image\\.jpg|favicon|icon\\.svg|apple-touch-icon|pwa-|safari-pinned-tab|robots\\.txt|sitemap\\.xml|humans\\.txt|manifest\\.webmanifest|sw\\.js|workbox-).*)", "destination": "/index.html" }
+  ]
+}

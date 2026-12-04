@@ -96,7 +96,8 @@ const Avatar: React.FC<{
   color: string;
   url: string;
   size?: number;
-}> = ({ name, color, url, size = 40 }) => {
+  shape?: 'circle' | 'square';
+}> = ({ name, color, url, size = 40, shape = 'circle' }) => {
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
@@ -105,7 +106,9 @@ const Avatar: React.FC<{
 
   return (
     <div
-      className="flex shrink-0 items-center justify-center overflow-hidden rounded-full font-bold text-white"
+      className={`flex shrink-0 items-center justify-center overflow-hidden font-bold text-white ${
+        shape === 'square' ? 'rounded-lg' : 'rounded-full'
+      }`}
       style={{
         width: `${size}px`,
         height: `${size}px`,
@@ -197,6 +200,8 @@ const SmartCroppedMedia: React.FC<{
     dragRef.current = null;
   };
 
+  const isContain = crop.mode === 'contain';
+
   return (
     <div
       onPointerDown={handlePointerDown}
@@ -207,16 +212,29 @@ const SmartCroppedMedia: React.FC<{
         canDrag ? (dragging ? 'cursor-grabbing' : 'cursor-grab') : ''
       } ${className}`}
       style={{
-        aspectRatio,
+        aspectRatio: isContain ? undefined : aspectRatio,
         backgroundColor: isDark ? '#202327' : '#EFF1F4',
       }}
       title={canDrag ? 'Drag image to pan crop focal point' : undefined}
     >
       {failed ? (
-        <div className="flex h-full w-full flex-col items-center justify-center gap-1.5 text-xs opacity-60">
+        <div
+          className="flex w-full flex-col items-center justify-center gap-1.5 text-xs opacity-60"
+          style={{ aspectRatio }}
+        >
           <ImageOff className="h-5 w-5" aria-hidden="true" />
           <span>Media preview</span>
         </div>
+      ) : isContain ? (
+        <img
+          src={src}
+          alt={alt}
+          crossOrigin="anonymous"
+          referrerPolicy="no-referrer"
+          draggable={false}
+          onError={() => setFailed(true)}
+          className="block max-h-[520px] w-full object-contain"
+        />
       ) : (
         <>
           <img
@@ -228,9 +246,9 @@ const SmartCroppedMedia: React.FC<{
             onError={() => setFailed(true)}
             className="h-full w-full"
             style={{
-              objectFit: crop.mode === 'contain' ? 'contain' : 'cover',
+              objectFit: 'cover',
               objectPosition: `${effectiveX * 100}% ${effectiveY * 100}%`,
-              transform: crop.mode === 'contain' ? 'none' : `scale(${crop.zoom})`,
+              transform: `scale(${crop.zoom})`,
               transformOrigin: `${effectiveX * 100}% ${effectiveY * 100}%`,
             }}
           />
@@ -379,7 +397,13 @@ export const PlatformCardPreview: React.FC<PlatformCardPreviewProps> = ({
           <div style={{ padding: '20px' }}>
             <div className="mb-3.5 flex items-center justify-between gap-3">
               <div className="flex min-w-0 items-center gap-3">
-                <Avatar name={t.name} color={t.avatarColor} url={t.avatarUrl} size={40} />
+                <Avatar
+                  name={t.name}
+                  color={t.avatarColor}
+                  url={t.avatarUrl}
+                  size={40}
+                  shape={t.verified === 'gold' ? 'square' : 'circle'}
+                />
                 <div className="min-w-0">
                   <div className="flex items-center gap-1 text-[15px] font-bold leading-tight">
                     <span className="truncate">{t.name}</span>
@@ -423,31 +447,41 @@ export const PlatformCardPreview: React.FC<PlatformCardPreviewProps> = ({
               </div>
             )}
 
-            <div className="mt-3 text-[13px]" style={{ color: mutedText }}>
-              {t.timestamp}
-            </div>
+            {t.timestamp && (
+              <div className="mt-3 text-[13px]" style={{ color: mutedText }}>
+                {t.timestamp}
+              </div>
+            )}
 
-            {t.showMetrics && (
+            {t.showMetrics && (t.replies || t.reposts || t.likes || t.views) && (
               <div
                 className="mt-3 flex flex-wrap gap-x-4 gap-y-1 pt-3 text-[13px]"
                 style={{ borderTop: `1px solid ${dividerColor}` }}
               >
-                <span>
-                  <strong className="font-bold tabular-nums">{t.replies}</strong>{' '}
-                  <span style={{ color: mutedText }}>Replies</span>
-                </span>
-                <span>
-                  <strong className="font-bold tabular-nums">{t.reposts}</strong>{' '}
-                  <span style={{ color: mutedText }}>Reposts</span>
-                </span>
-                <span>
-                  <strong className="font-bold tabular-nums">{t.likes}</strong>{' '}
-                  <span style={{ color: mutedText }}>Likes</span>
-                </span>
-                <span>
-                  <strong className="font-bold tabular-nums">{t.views}</strong>{' '}
-                  <span style={{ color: mutedText }}>Views</span>
-                </span>
+                {t.replies && (
+                  <span>
+                    <strong className="font-bold tabular-nums">{t.replies}</strong>{' '}
+                    <span style={{ color: mutedText }}>Replies</span>
+                  </span>
+                )}
+                {t.reposts && (
+                  <span>
+                    <strong className="font-bold tabular-nums">{t.reposts}</strong>{' '}
+                    <span style={{ color: mutedText }}>Reposts</span>
+                  </span>
+                )}
+                {t.likes && (
+                  <span>
+                    <strong className="font-bold tabular-nums">{t.likes}</strong>{' '}
+                    <span style={{ color: mutedText }}>Likes</span>
+                  </span>
+                )}
+                {t.views && (
+                  <span>
+                    <strong className="font-bold tabular-nums">{t.views}</strong>{' '}
+                    <span style={{ color: mutedText }}>Views</span>
+                  </span>
+                )}
               </div>
             )}
           </div>
@@ -683,17 +717,21 @@ export const PlatformCardPreview: React.FC<PlatformCardPreviewProps> = ({
                   <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
                 </svg>
               </div>
-              <div className="mb-1 text-[13px] font-bold">{ig.likes}</div>
-              <div className="whitespace-pre-wrap break-words text-[13px] leading-[1.4]">
-                <strong className="font-bold">{ig.username}</strong>{' '}
-                {renderFormattedText(ig.caption, 'social', isDark)}
-              </div>
-              <div
-                className="mt-1.5 text-[10px] tracking-wide uppercase"
-                style={{ color: mutedText }}
-              >
-                {ig.time}
-              </div>
+              {ig.likes && <div className="mb-1 text-[13px] font-bold">{ig.likes}</div>}
+              {ig.caption && (
+                <div className="whitespace-pre-wrap break-words text-[13px] leading-[1.4]">
+                  {ig.username && <strong className="font-bold">{ig.username} </strong>}
+                  {renderFormattedText(ig.caption, 'social', isDark)}
+                </div>
+              )}
+              {ig.time && (
+                <div
+                  className="mt-1.5 text-[10px] tracking-wide uppercase"
+                  style={{ color: mutedText }}
+                >
+                  {ig.time}
+                </div>
+              )}
             </div>
           </div>
         );
@@ -1106,31 +1144,41 @@ export const PlatformCardPreview: React.FC<PlatformCardPreviewProps> = ({
               </div>
             )}
 
-            <div className="mt-3 text-[12.5px]" style={{ color: mutedText }}>
-              {bs.timestamp}
-            </div>
+            {bs.timestamp && (
+              <div className="mt-3 text-[12.5px]" style={{ color: mutedText }}>
+                {bs.timestamp}
+              </div>
+            )}
 
-            {bs.showMetrics && (
+            {bs.showMetrics && (bs.reposts || bs.quotes || bs.likes || bs.replies) && (
               <div
                 className="mt-3 flex flex-wrap gap-x-4 gap-y-1 pt-3 text-[12.5px]"
                 style={{ borderTop: `1px solid ${dividerColor}` }}
               >
-                <span>
-                  <strong className="font-bold tabular-nums">{bs.reposts}</strong>{' '}
-                  <span style={{ color: mutedText }}>reposts</span>
-                </span>
-                <span>
-                  <strong className="font-bold tabular-nums">{bs.quotes}</strong>{' '}
-                  <span style={{ color: mutedText }}>quotes</span>
-                </span>
-                <span>
-                  <strong className="font-bold tabular-nums">{bs.likes}</strong>{' '}
-                  <span style={{ color: mutedText }}>likes</span>
-                </span>
-                <span>
-                  <strong className="font-bold tabular-nums">{bs.replies}</strong>{' '}
-                  <span style={{ color: mutedText }}>replies</span>
-                </span>
+                {bs.reposts && (
+                  <span>
+                    <strong className="font-bold tabular-nums">{bs.reposts}</strong>{' '}
+                    <span style={{ color: mutedText }}>reposts</span>
+                  </span>
+                )}
+                {bs.quotes && (
+                  <span>
+                    <strong className="font-bold tabular-nums">{bs.quotes}</strong>{' '}
+                    <span style={{ color: mutedText }}>quotes</span>
+                  </span>
+                )}
+                {bs.likes && (
+                  <span>
+                    <strong className="font-bold tabular-nums">{bs.likes}</strong>{' '}
+                    <span style={{ color: mutedText }}>likes</span>
+                  </span>
+                )}
+                {bs.replies && (
+                  <span>
+                    <strong className="font-bold tabular-nums">{bs.replies}</strong>{' '}
+                    <span style={{ color: mutedText }}>replies</span>
+                  </span>
+                )}
               </div>
             )}
           </div>

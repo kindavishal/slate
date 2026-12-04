@@ -228,3 +228,47 @@ export interface FetchedUrlResponse {
   isDirectImage?: boolean;
   error?: string;
 }
+
+export type NormalizedBox = [number, number, number, number];
+
+export interface AnalyzedEmailMessage {
+  sender: string;
+  recipient: string;
+  time: string;
+  body: string;
+}
+
+export interface AnalyzedImageResponse {
+  isSocialScreenshot: boolean;
+  platform: PlatformId;
+  cardTheme: CardTheme;
+  author: string;
+  handle: string;
+  verified: VerifiedBadgeType;
+  headline: string;
+  degree: string;
+  location: string;
+  subreddit: string;
+  flair: string;
+  title: string;
+  body: string;
+  timestamp: string;
+  linkDomain: string;
+  linkTitle: string;
+  metrics: {
+    replies: string;
+    reposts: string;
+    likes: string;
+    views: string;
+    upvotes: string;
+    comments: string;
+    shares: string;
+    quotes: string;
+  };
+  emailMessages: AnalyzedEmailMessage[];
+  avatarBox: NormalizedBox | null;
+  hasEmbeddedMedia: boolean;
+  embeddedMediaBox: NormalizedBox | null;
+  error?: string;
+}
+

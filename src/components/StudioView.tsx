@@ -27,7 +27,7 @@ import {
 } from '../data/presets';
 import type { CropMode, PlatformId, SlateDraft, VerifiedBadgeType } from '../types';
 import { renderElementToBlob } from '../utils/exportNode';
-import { analyzeImageFocalPoint } from '../utils/smartCrop';
+import { chooseSmartCropForImage, getPlatformMediaRatio } from '../utils/smartCrop';
 import { PlatformCardPreview } from './PlatformCardPreview';
 
 interface StudioViewProps {
@@ -143,18 +143,20 @@ export const StudioView: React.FC<StudioViewProps> = ({
     if (!activeMediaUrl) return;
     setAnalyzingCrop(true);
     try {
-      const focal = await analyzeImageFocalPoint(activeMediaUrl);
+      const targetRatio = getPlatformMediaRatio(draft.platform, draft.custom.mediaAspect);
+      const chosen = await chooseSmartCropForImage(activeMediaUrl, targetRatio);
       onChangeDraft((prev) => ({
         ...prev,
         crop: {
-          ...prev.crop,
-          mode: 'smart',
-          focalX: focal.x,
-          focalY: focal.y,
-          zoom: 1,
+          mode: chosen.mode,
+          focalX: chosen.focalX,
+          focalY: chosen.focalY,
+          zoom: chosen.zoom,
         },
       }));
-      showToast('Auto-cropped to focal subject');
+      showToast(
+        chosen.didFit ? 'Fitted full image to preserve edges' : 'Auto-cropped to focal subject',
+      );
     } finally {
       setAnalyzingCrop(false);
     }

@@ -7,13 +7,26 @@ import { StudioView } from './components/StudioView';
 import {
   AVATAR_COLORS,
   PLATFORM_META_MAP,
+  buildDraftFromAnalyzedImage,
   createBaseDraft,
   syncDraftAcrossPlatforms,
 } from './data/presets';
 import { usePWAInstall } from './hooks/usePWAInstall';
 import { useTheme } from './hooks/useTheme';
-import type { FetchedUrlResponse, PlatformId, SlateDraft } from './types';
-import { analyzeImageFocalPoint } from './utils/smartCrop';
+import type {
+  AnalyzedImageResponse,
+  FetchedUrlResponse,
+  ImageCropState,
+  PlatformId,
+  SlateDraft,
+} from './types';
+import { fetchUrlClientFallback } from './utils/clientUrlFetch';
+import {
+  chooseSmartCropForImage,
+  cropNormalizedBox,
+  getPlatformMediaRatio,
+  resizeImageForAnalysis,
+} from './utils/smartCrop';
 
 const DRAFTS_STORAGE_KEY = 'slate_saved_drafts_v2';
 
@@ -33,6 +46,7 @@ export default function App() {
   const [activeDraft, setActiveDraft] = useState<SlateDraft | null>(null);
   const [savedDrafts, setSavedDrafts] = useState<SlateDraft[]>(() => loadSavedDrafts());
   const [isFetchingUrl, setIsFetchingUrl] = useState(false);
+  const [isAnalyzingImage, setIsAnalyzingImage] = useState(false);
   const [urlError, setUrlError] = useState<string | null>(null);
   const { isInstallable, isIOS, isInstalled } = usePWAInstall();
   const { isDark, toggleTheme } = useTheme();
@@ -64,22 +78,60 @@ export default function App() {
     setIsFetchingUrl(true);
     setUrlError(null);
     try {
-      const response = await fetch('/api/fetch-url', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ url: rawUrl }),
-      });
-      const data = (await response.json()) as FetchedUrlResponse;
-      if (!response.ok || data.error) {
-        throw new Error(data.error || 'Could not load post data from that link.');
+      let data: FetchedUrlResponse | null = null;
+      let backendError: string | null = null;
+
+      try {
+        const response = await fetch('/api/fetch-url', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ url: rawUrl }),
+        });
+
+        const rawText = await response.text();
+        let parsed: FetchedUrlResponse | null = null;
+        try {
+          parsed = rawText ? (JSON.parse(rawText) as FetchedUrlResponse) : null;
+        } catch {
+          // Non-JSON response (e.g., static host / Vercel 404 "The page could not be found")
+          parsed = null;
+        }
+
+        if (response.ok && parsed && !parsed.error) {
+          data = parsed;
+        } else if (parsed?.error && response.status < 500 && response.status !== 404 && response.status !== 405) {
+          backendError = parsed.error;
+        }
+      } catch {
+        // Network error talking to /api/fetch-url; fall through to client-side fallback
       }
 
-      let focal = { x: 0.5, y: 0.45 };
-      if (data.image) {
-        focal = await analyzeImageFocalPoint(data.image);
+      if (!data) {
+        if (backendError) {
+          throw new Error(backendError);
+        }
+        data = await fetchUrlClientFallback(rawUrl);
       }
 
       const detected: PlatformId = data.detectedPlatform || 'x';
+      let cropState: ImageCropState = {
+        mode: 'smart',
+        focalX: 0.5,
+        focalY: 0.45,
+        zoom: 1,
+      };
+      if (data.image) {
+        const chosen = await chooseSmartCropForImage(
+          data.image,
+          getPlatformMediaRatio(detected),
+        );
+        cropState = {
+          mode: chosen.mode,
+          focalX: chosen.focalX,
+          focalY: chosen.focalY,
+          zoom: chosen.zoom,
+        };
+      }
 
       setActiveDraft((prev) => {
         const base =
@@ -108,12 +160,7 @@ export default function App() {
           ...synced,
           platform: mergeIntoExisting && prev ? prev.platform : detected,
           sourceUrl: data.url,
-          crop: {
-            mode: 'smart',
-            focalX: focal.x,
-            focalY: focal.y,
-            zoom: 1,
-          },
+          crop: cropState,
         };
       });
     } catch (err) {
@@ -131,21 +178,25 @@ export default function App() {
       const dataUrl = typeof reader.result === 'string' ? reader.result : null;
       if (!dataUrl) return;
 
-      const focal = await analyzeImageFocalPoint(dataUrl);
-      const cleanName = file.name
-        .replace(/\.[^.]+$/, '')
-        .replace(/[-_]+/g, ' ')
-        .trim();
+      if (mergeIntoExisting) {
+        const targetPlatform = activeDraft?.platform || 'x';
+        const targetCustomAspect = activeDraft?.custom.mediaAspect || '16 / 10';
+        const chosen = await chooseSmartCropForImage(
+          dataUrl,
+          getPlatformMediaRatio(targetPlatform, targetCustomAspect),
+        );
+        const cropState: ImageCropState = {
+          mode: chosen.mode,
+          focalX: chosen.focalX,
+          focalY: chosen.focalY,
+          zoom: chosen.zoom,
+        };
 
-      setActiveDraft((prev) => {
-        if (mergeIntoExisting && prev) {
-          const updated = syncDraftAcrossPlatforms(prev, {
-            imageUrl: dataUrl,
-          });
-          // Preserve current text on the active platform while updating media
+        setActiveDraft((prev) => {
+          if (!prev) return prev;
           const nextDraft: SlateDraft = {
             ...prev,
-            crop: { mode: 'smart', focalX: focal.x, focalY: focal.y, zoom: 1 },
+            crop: cropState,
           };
           switch (prev.platform) {
             case 'custom':
@@ -173,23 +224,122 @@ export default function App() {
               nextDraft.bluesky = { ...prev.bluesky, mediaUrl: dataUrl };
               break;
             default:
-              return updated;
+              return prev;
           }
           return nextDraft;
+        });
+        return;
+      }
+
+      setIsAnalyzingImage(true);
+      try {
+        const prepared = await resizeImageForAnalysis(dataUrl, 1600);
+        const response = await fetch('/api/analyze-image', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(prepared),
+        });
+
+        const rawText = await response.text();
+        let parsed: AnalyzedImageResponse | null = null;
+        try {
+          parsed = rawText ? (JSON.parse(rawText) as AnalyzedImageResponse) : null;
+        } catch {
+          parsed = null;
         }
 
-        const base = createBaseDraft({ platform: 'instagram' });
-        const synced = syncDraftAcrossPlatforms(base, {
-          author: 'Alex Morgan',
-          body: cleanName ? cleanName.charAt(0).toUpperCase() + cleanName.slice(1) : 'Framed with Slate.',
-          imageUrl: dataUrl,
-        });
-        return {
-          ...synced,
-          platform: 'instagram',
-          crop: { mode: 'smart', focalX: focal.x, focalY: focal.y, zoom: 1 },
+        if (!response.ok || !parsed || parsed.error) {
+          throw new Error(
+            parsed?.error || 'Could not read image details automatically. Opened in Studio for manual framing.',
+          );
+        }
+
+        const [croppedAvatar, croppedMedia] = await Promise.all([
+          parsed.avatarBox ? cropNormalizedBox(dataUrl, parsed.avatarBox, { square: true }) : Promise.resolve(''),
+          parsed.isSocialScreenshot
+            ? parsed.hasEmbeddedMedia && parsed.embeddedMediaBox
+              ? cropNormalizedBox(dataUrl, parsed.embeddedMediaBox)
+              : Promise.resolve('')
+            : Promise.resolve(dataUrl),
+        ]);
+
+        const finalMediaUrl = croppedMedia;
+        let cropState: ImageCropState = {
+          mode: 'smart',
+          focalX: 0.5,
+          focalY: 0.45,
+          zoom: 1,
         };
-      });
+        if (finalMediaUrl) {
+          const chosen = await chooseSmartCropForImage(
+            finalMediaUrl,
+            getPlatformMediaRatio(parsed.platform),
+          );
+          cropState = {
+            mode: chosen.mode,
+            focalX: chosen.focalX,
+            focalY: chosen.focalY,
+            zoom: chosen.zoom,
+          };
+        }
+
+        const nextDraft = buildDraftFromAnalyzedImage(parsed, {
+          avatarUrl: croppedAvatar,
+          mediaUrl: finalMediaUrl,
+          crop: cropState,
+        });
+        setActiveDraft(nextDraft);
+      } catch (err) {
+        const msg =
+          err instanceof Error
+            ? err.message
+            : 'Could not read image details automatically. Opened in Studio for manual framing.';
+        setUrlError(msg);
+
+        // Fallback: open cleanly in Custom frame without slicing the image or using the filename as caption
+        const chosen = await chooseSmartCropForImage(dataUrl, getPlatformMediaRatio('custom', '16 / 10'));
+        const fallbackDraft = createBaseDraft({
+          platform: 'custom',
+          style: {
+            cardTheme: isDark ? 'dark' : 'light',
+            background: isDark
+              ? 'linear-gradient(135deg, #1E293B 0%, #0F172A 100%)'
+              : '#F2F3F5',
+            cornerRadius: 20,
+            padding: 28,
+            shadow: true,
+            aspectRatio: 'auto',
+            fontStyle: 'native',
+            exportScale: 3,
+          },
+          crop: {
+            mode: chosen.mode,
+            focalX: chosen.focalX,
+            focalY: chosen.focalY,
+            zoom: chosen.zoom,
+          },
+          custom: {
+            eyebrow: '',
+            title: '',
+            body: '',
+            mediaUrl: dataUrl,
+            mediaPosition: 'top',
+            mediaAspect: '16 / 10',
+            align: 'left',
+            showAuthor: false,
+            author: '',
+            subtitle: '',
+            avatarColor: '#111315',
+            avatarUrl: '',
+            showFooter: false,
+            footerLeft: '',
+            footerRight: '',
+          },
+        });
+        setActiveDraft(fallbackDraft);
+      } finally {
+        setIsAnalyzingImage(false);
+      }
     };
     reader.readAsDataURL(file);
   };
@@ -406,6 +556,7 @@ export default function App() {
           onOpenDraft={(draft) => setActiveDraft(draft)}
           onDeleteDraft={handleDeleteDraft}
           isFetchingUrl={isFetchingUrl}
+          isAnalyzingImage={isAnalyzingImage}
           urlError={urlError}
           onClearUrlError={() => setUrlError(null)}
         />

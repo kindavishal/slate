@@ -14,6 +14,7 @@ interface LandingViewProps {
   onOpenDraft: (draft: SlateDraft) => void;
   onDeleteDraft: (id: string) => void;
   isFetchingUrl: boolean;
+  isAnalyzingImage: boolean;
   urlError: string | null;
   onClearUrlError: () => void;
 }
@@ -51,6 +52,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
   onOpenDraft,
   onDeleteDraft,
   isFetchingUrl,
+  isAnalyzingImage,
   urlError,
   onClearUrlError,
 }) => {
@@ -207,16 +209,26 @@ export const LandingView: React.FC<LandingViewProps> = ({
                 />
                 <button
                   type="button"
+                  disabled={isAnalyzingImage || isFetchingUrl}
                   onClick={() => fileInputRef.current?.click()}
-                  className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl px-3.5 py-2.5 text-xs font-medium text-[#5F6670] transition-colors duration-150 hover:bg-[#F4F5F7] hover:text-[#111315] dark:text-[#9CA3AF] dark:hover:bg-[#1F232B] dark:hover:text-[#F3F4F6] whitespace-nowrap shrink-0 min-h-[44px] sm:flex-none"
-                  title="Upload image from device"
+                  className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl px-3.5 py-2.5 text-xs font-medium text-[#5F6670] transition-colors duration-150 hover:bg-[#F4F5F7] hover:text-[#111315] disabled:cursor-not-allowed disabled:opacity-60 dark:text-[#9CA3AF] dark:hover:bg-[#1F232B] dark:hover:text-[#F3F4F6] whitespace-nowrap shrink-0 min-h-[44px] sm:flex-none"
+                  title="Upload screenshot or photo from device"
                 >
-                  <ImagePlus className="h-4 w-4" aria-hidden="true" />
-                  <span>Media</span>
+                  {isAnalyzingImage ? (
+                    <>
+                      <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                      <span>Reading</span>
+                    </>
+                  ) : (
+                    <>
+                      <ImagePlus className="h-4 w-4" aria-hidden="true" />
+                      <span>Media</span>
+                    </>
+                  )}
                 </button>
                 <button
                   type="submit"
-                  disabled={isFetchingUrl || !urlValue.trim()}
+                  disabled={isFetchingUrl || isAnalyzingImage || !urlValue.trim()}
                   className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#111315] px-5 py-2.5 text-sm font-medium text-white transition-colors duration-150 hover:bg-[#272B30] disabled:cursor-not-allowed disabled:opacity-40 dark:bg-[#F3F4F6] dark:text-[#0C0D10] dark:hover:bg-white whitespace-nowrap shrink-0 min-h-[44px] sm:flex-none"
                 >
                   {isFetchingUrl ? (

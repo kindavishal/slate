@@ -444,6 +444,7 @@ export function syncDraftAcrossPlatforms(
       body: title && body && !body.includes(title) ? `**${title}**\n\n${body}` : combined || base.linkedin.body,
       mediaUrl: img,
       reactions: payload.metrics?.likes ?? base.linkedin.reactions,
+      comments: payload.metrics?.comments ?? base.linkedin.comments,
     },
     facebook: {
       ...base.facebook,
@@ -926,6 +927,219 @@ export function getThemedShowcasePost(post: SlateDraft, isDark: boolean): SlateD
     },
   };
 }
+
+function formatUnitMetric(val: string, unit: string): string {
+  const trimmed = val.trim();
+  if (!trimmed) return '';
+  if (new RegExp(unit, 'i').test(trimmed)) return trimmed;
+  return `${trimmed} ${unit}`;
+}
+
+export function buildDraftFromAnalyzedImage(
+  analysis: import('../types').AnalyzedImageResponse,
+  assets: {
+    avatarUrl: string;
+    mediaUrl: string;
+    crop: import('../types').ImageCropState;
+  },
+): SlateDraft {
+  const platform = analysis.platform || 'custom';
+  const isDarkCard = analysis.cardTheme === 'dark';
+  const base = createBaseDraft({
+    platform,
+    style: {
+      cardTheme: analysis.cardTheme,
+      background: isDarkCard
+        ? 'linear-gradient(135deg, #1E293B 0%, #0F172A 100%)'
+        : 'linear-gradient(135deg, #DFE6EE 0%, #EFF2F6 100%)',
+      cornerRadius: 20,
+      padding: 28,
+      shadow: true,
+      aspectRatio: 'auto',
+      fontStyle: 'native',
+      exportScale: 3,
+    },
+    crop: assets.crop,
+  });
+
+  const author = analysis.author.trim();
+  const rawHandle = analysis.handle
+    .trim()
+    .replace(/^@/, '')
+    .replace(/^u\//i, '');
+  const handleWithAt = rawHandle
+    ? `@${rawHandle}`
+    : author
+      ? `@${author.toLowerCase().replace(/[^a-z0-9_.]/g, '').slice(0, 20) || 'user'}`
+      : '';
+  const body = analysis.body.trim();
+  const title = analysis.title.trim();
+  const timestamp = analysis.timestamp.trim();
+  const m = analysis.metrics;
+  const avatarUrl = assets.avatarUrl || '';
+  const mediaUrl = assets.mediaUrl || '';
+
+  const normalizedSubreddit = analysis.subreddit.trim()
+    ? /^r\//i.test(analysis.subreddit.trim())
+      ? analysis.subreddit.trim()
+      : `r/${analysis.subreddit.trim()}`
+    : '';
+  const normalizedRedditAuthor = rawHandle
+    ? `u/${rawHandle}`
+    : author
+      ? `u/${author.replace(/^u\//i, '')}`
+      : '';
+
+  const emailMessages =
+    analysis.emailMessages.length > 0
+      ? analysis.emailMessages.map((item, idx) => ({
+          id: `img-m-${Date.now()}-${idx}`,
+          sender: item.sender || author || 'Sender',
+          time: item.time || timestamp || '',
+          recipient: item.recipient || 'to me',
+          avatarColor: AVATAR_COLORS[idx % AVATAR_COLORS.length],
+          avatarUrl: idx === 0 ? avatarUrl : '',
+          body: item.body,
+        }))
+      : [
+          {
+            id: `img-m-${Date.now()}-0`,
+            sender: author || rawHandle || 'Sender',
+            time: timestamp || '',
+            recipient: 'to me',
+            avatarColor: AVATAR_COLORS[0],
+            avatarUrl,
+            body,
+          },
+        ];
+
+  const hasXMetrics = Boolean(m.replies || m.reposts || m.likes || m.views);
+  const hasBskyMetrics = Boolean(m.replies || m.reposts || m.likes || m.quotes);
+
+  return {
+    ...base,
+    platform,
+    sourceUrl: '',
+    crop: assets.crop,
+    custom: {
+      ...base.custom,
+      eyebrow: analysis.linkDomain || (analysis.isSocialScreenshot ? '' : ''),
+      title,
+      body,
+      mediaUrl,
+      mediaPosition: 'top',
+      mediaAspect: '16 / 10',
+      align: 'left',
+      showAuthor: Boolean(author || rawHandle),
+      author: author || rawHandle,
+      subtitle: analysis.headline || handleWithAt,
+      avatarUrl,
+      showFooter: Boolean(analysis.linkDomain || timestamp),
+      footerLeft: analysis.linkDomain || handleWithAt,
+      footerRight: timestamp,
+    },
+    x: {
+      ...base.x,
+      name: author || rawHandle || 'Account',
+      handle: handleWithAt || '@account',
+      verified: analysis.verified,
+      avatarUrl,
+      body,
+      mediaUrl,
+      timestamp,
+      showMetrics: hasXMetrics,
+      replies: m.replies,
+      reposts: m.reposts,
+      likes: m.likes,
+      views: m.views,
+    },
+    reddit: {
+      ...base.reddit,
+      subreddit: normalizedSubreddit || 'r/discussion',
+      author: normalizedRedditAuthor || 'u/author',
+      time: timestamp,
+      flair: analysis.flair,
+      title: title || body.split('\n')[0]?.slice(0, 160) || '',
+      body: title ? body : body.split('\n').slice(1).join('\n').trim(),
+      mediaUrl,
+      upvotes: m.upvotes || m.likes,
+      comments: m.comments || m.replies,
+    },
+    instagram: {
+      ...base.instagram,
+      username: rawHandle || author.toLowerCase().replace(/[^a-z0-9_.]/g, '') || 'creator',
+      location: analysis.location,
+      verified: analysis.verified !== 'none',
+      avatarUrl,
+      mediaMode: mediaUrl ? 'photo' : 'text',
+      mediaUrl,
+      slideText: mediaUrl ? '' : body.slice(0, 180),
+      likes: formatUnitMetric(m.likes, 'likes'),
+      caption: body,
+      time: timestamp,
+    },
+    linkedin: {
+      ...base.linkedin,
+      name: author || rawHandle || 'Author',
+      degree: analysis.degree || '',
+      headline: analysis.headline,
+      time: timestamp,
+      avatarUrl,
+      body: title && body && !body.includes(title) ? `**${title}**\n\n${body}` : body || title,
+      mediaUrl,
+      reactions: m.likes,
+      comments: formatUnitMetric(m.comments || m.replies, 'comments'),
+      reposts: formatUnitMetric(m.reposts || m.shares, 'reposts'),
+    },
+    facebook: {
+      ...base.facebook,
+      name: author || rawHandle || 'Page',
+      verified: analysis.verified !== 'none',
+      time: timestamp,
+      avatarUrl,
+      body,
+      mediaUrl,
+      linkDomain: analysis.linkDomain,
+      linkTitle: analysis.linkTitle || title,
+      reactions: m.likes,
+      comments: formatUnitMetric(m.comments || m.replies, 'comments'),
+      shares: formatUnitMetric(m.shares || m.reposts, 'shares'),
+    },
+    threads: {
+      ...base.threads,
+      username: rawHandle || author.toLowerCase().replace(/[^a-z0-9_.]/g, '') || 'creator',
+      verified: analysis.verified !== 'none',
+      time: timestamp,
+      avatarUrl,
+      body,
+      mediaUrl,
+      replies: formatUnitMetric(m.replies || m.comments, 'replies'),
+      likes: formatUnitMetric(m.likes, 'likes'),
+    },
+    email: {
+      messages: emailMessages,
+    },
+    bluesky: {
+      ...base.bluesky,
+      name: author || rawHandle || 'Account',
+      handle: rawHandle
+        ? rawHandle.includes('.')
+          ? `@${rawHandle}`
+          : `@${rawHandle}.bsky.social`
+        : '@account.bsky.social',
+      avatarUrl,
+      body,
+      mediaUrl,
+      timestamp,
+      showMetrics: hasBskyMetrics,
+      replies: m.replies,
+      reposts: m.reposts,
+      likes: m.likes,
+      quotes: m.quotes,
+    },
+  };
+}
+
 
 
 
